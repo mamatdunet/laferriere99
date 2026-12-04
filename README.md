@@ -16,7 +16,7 @@ L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel
 
 ## Contenu
 
-- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique.
+- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique. Elle signale 18 lieux qui ont changé depuis 1999 (liste `LIEUX` dans le script), chacun avec une notice et un lien direct de la forme `#lieu-4`.
 - `tiles/{z}/{x}/{y}` : pyramide de tuiles de 2048 px, du niveau 0 (vue d'ensemble) au niveau 6 (pleine résolution). Tuiles pleines en JPEG, tuiles de bord en WebP avec transparence.
 - `tiles.js` : index des tuiles existantes.
 - `DEMARCHE.md` et `docs/` : le récit de la fabrication et ses figures.
