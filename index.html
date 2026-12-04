@@ -47,7 +47,12 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
 #marge{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font:500 12px/1.5 var(--texte);font-variant-numeric:tabular-nums;color:var(--encre);display:grid;grid-template-columns:auto 1fr;gap:0 10px}
 #marge span:nth-child(odd){color:var(--encre-douce)}
 #comparer{display:none;margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
-#comparer label{display:block;color:var(--encre-douce);margin-bottom:3px}
+#comparer label,#comparer .lbl{display:block;color:var(--encre-douce);margin-bottom:3px}
+#modes{display:flex;margin-bottom:8px}
+#modes button{flex:1;padding:6px 4px;border:1px solid var(--filet);margin-left:-1px;background:#fff;color:var(--encre);font:500 12.5px/1.2 var(--texte);cursor:pointer}
+#modes button:first-child{margin-left:0;border-radius:2px 0 0 2px}#modes button:last-child{border-radius:0 2px 2px 0}
+#modes button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff;position:relative}
+#modes button:focus-visible{outline:2px solid var(--repere);outline-offset:1px;position:relative}
 #comparer select,#comparer input{width:100%;box-sizing:border-box;font:inherit}
 #comparer select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
 #comparer input[type=range]{accent-color:var(--repere);margin:0}
@@ -134,13 +139,13 @@ body.cmp #voir{display:inline-block}
       <option value="ORTHOIMAGERY.ORTHOPHOTOS">Photographies aériennes récentes</option>
       <option value="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2">Plan IGN</option>
     </select>
+    <span class="lbl" id="lbl-modes">Façon de comparer</span>
+    <div id="modes" role="group" aria-labelledby="lbl-modes">
+      <button type="button" data-m="v" aria-pressed="false" title="Séparation verticale : 1999 à gauche, aujourd'hui à droite">Gauche / droite</button>
+      <button type="button" data-m="h" aria-pressed="false" title="Séparation horizontale : 1999 en haut, aujourd'hui en bas">Haut / bas</button>
+      <button type="button" data-m="fondu" aria-pressed="false" title="Les photos de 1999 en transparence sur le fond actuel">Transparence</button>
+    </div>
     <div id="reglages" hidden>
-      <label for="mode">Façon de comparer</label>
-      <select id="mode">
-        <option value="v">Séparation verticale (1999 à gauche)</option>
-        <option value="h">Séparation horizontale (1999 en haut)</option>
-        <option value="fondu">Transparence</option>
-      </select>
       <label id="bloc-double" class="case"><input type="checkbox" id="double"> Même territoire des deux côtés</label>
       <div id="bloc-opacite" hidden>
         <label for="opacite">Opacité des photos de 1999</label>
@@ -244,6 +249,7 @@ body.cmp #voir{display:inline-block}
   function appliquer(){
     disposer();
     var actif=!!fond&&mode!=='fondu'&&!double(),t=map.getSize(),o=map.containerPointToLayerPoint([0,0]);
+    Array.prototype.forEach.call(el('modes').children,function(b){b.setAttribute('aria-pressed',String(!!fond&&b.getAttribute('data-m')===mode));});
     rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu'; el('bloc-double').hidden=mode==='fondu';
     photo.setOpacity(fond&&mode==='fondu'?el('opacite').value/100:1);
     if(!actif){volet.style.clipPath='';return;}
@@ -263,7 +269,9 @@ body.cmp #voir{display:inline-block}
     if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);}
     appliquer();
   });
-  el('mode').addEventListener('change',function(){mode=this.value;appliquer();});
+  // Boutons de mode : toujours visibles ; sans fond choisi, un clic affiche d'office les photographies récentes
+  Array.prototype.forEach.call(el('modes').children,function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-m');
+    if(fond)appliquer();else{var f=el('fond');f.value='ORTHOIMAGERY.ORTHOPHOTOS';f.dispatchEvent(new Event('change'));}});});
   el('opacite').addEventListener('input',appliquer);
   el('double').addEventListener('change',appliquer);
   // Lieux qui ont changé entre 1999 et aujourd'hui (coordonnées Lambert-93, z = niveau de zoom à l'ouverture)
