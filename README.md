@@ -2,6 +2,14 @@
 
 Orthomosaïque navigable de La Ferrière (Vendée), assemblée à partir de 40 photographies aériennes de l'IGN.
 
+**Voir la carte : https://laferriere99.vercel.app**
+
+L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel de la réalisation (programmes, calculs, visionneuse, mise en ligne) est l'œuvre de Claude, l'assistant d'Anthropic. Toute la démarche, y compris ce qui n'a pas marché du premier coup, est racontée dans **[DEMARCHE.md](DEMARCHE.md)**.
+
+![Quel cliché fournit quelle zone de la carte](docs/raccords.jpg)
+
+*Les 40 clichés et leurs lignes de raccord : chaque zone colorée provient d'une photo différente.*
+
 - **Source** : IGN, [Remonter le temps](https://remonterletemps.ign.fr/), mission 1999 CDP 9777 (N99000071), clichés 8470 à 8509, échelle 1/4000, prise de vue du 15 mars 1999.
 - **Résolution** : 8,5 cm par pixel, soit la résolution d'origine des scans.
 - **Projection** : Lambert-93 (EPSG:2154). Clichés redressés avec le modèle de terrain IGN et calés sur l'orthophoto IGN 2000-2005 ; précision de l'ordre de 1 à 2 m.
@@ -11,5 +19,7 @@ Orthomosaïque navigable de La Ferrière (Vendée), assemblée à partir de 40 p
 - `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique.
 - `tiles/{z}/{x}/{y}` : pyramide de tuiles de 2048 px, du niveau 0 (vue d'ensemble) au niveau 6 (pleine résolution). Tuiles pleines en JPEG, tuiles de bord en WebP avec transparence.
 - `tiles.js` : index des tuiles existantes.
+- `DEMARCHE.md` et `docs/` : le récit de la fabrication et ses figures.
+- `fabrication/` : les programmes.
 
 Aucune étape de construction : le dépôt se déploie comme un site statique.
