@@ -104,7 +104,7 @@ La carte complète ferait 61 440 pixels de côté : aucun navigateur ne l'affich
 
 ### 8. La visionneuse
 
-`index.html` est une page unique, sans étape de construction, qui s'appuie sur la bibliothèque Leaflet. Elle travaille directement en Lambert-93, ce qui permet de superposer au pixel près les fonds actuels de l'IGN (photographies récentes ou plan), avec un rideau vertical ou horizontal ou par transparence.
+`index.html` est une page unique, sans étape de construction, qui s'appuie sur la bibliothèque Leaflet. Elle travaille directement en Lambert-93, ce qui permet de superposer au pixel près les fonds actuels de l'IGN (photographies récentes ou plan), avec un rideau vertical ou horizontal, par transparence, ou en deux vues synchronisées du même territoire placées côte à côte.
 
 ### 9. La mise en ligne
 

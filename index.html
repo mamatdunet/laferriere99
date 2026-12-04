@@ -52,7 +52,19 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
 #comparer select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
 #comparer input[type=range]{accent-color:var(--repere);margin:0}
 #comparer select:focus-visible,#comparer input:focus-visible,#plier:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
-#comparer div[hidden],#rideau[hidden]{display:none}
+#comparer div[hidden],#comparer label[hidden],#rideau[hidden]{display:none}
+#comparer label.case{display:flex;gap:7px;align-items:center;color:var(--encre);margin:0 0 2px;cursor:pointer}
+#comparer label.case input{width:auto;margin:0;accent-color:var(--repere)}
+#carte2{position:absolute;display:none;background:var(--fond);outline:none;box-sizing:border-box}
+body.dv #carte{right:50%} body.dv #carte2{display:block;left:50%;top:0;right:0;bottom:0;border-left:3px solid var(--cartouche)}
+body.dh #carte{bottom:50%} body.dh #carte2{display:block;left:0;top:50%;right:0;bottom:0;border-top:3px solid var(--cartouche)}
+.tag{display:none;position:absolute;z-index:900;padding:2px 8px;border-radius:2px;background:rgba(243,241,234,.92);color:var(--encre);font:600 12px/1.5 var(--titre);letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+body.dv .tag,body.dh .tag{display:block}
+body.dv #tag1{right:calc(50% + 12px);top:12px} body.dv #tag2{right:12px;top:12px}
+body.dh #tag1{right:12px;top:12px} body.dh #tag2{right:12px;top:calc(50% + 15px)}
+.mire{pointer-events:none}
+.mire::before,.mire::after{content:"";position:absolute;background:var(--repere);box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.mire::before{left:10px;top:0;width:2px;height:22px}.mire::after{top:10px;left:0;height:2px;width:22px}
 #rideau{position:absolute;z-index:900;background:var(--cartouche);box-shadow:0 0 0 1px rgba(0,0,0,.55);touch-action:none;outline:none}
 #rideau::before{content:"";position:absolute;inset:-12px}
 #rideau.v{top:0;bottom:0;left:50%;width:4px;margin-left:-2px;cursor:ew-resize}
@@ -75,6 +87,8 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
 </head>
 <body>
 <div id="carte" tabindex="0" aria-label="Orthophotographie de La Ferrière en 1999"></div>
+<div id="carte2" tabindex="0" aria-label="Le même territoire aujourd'hui"></div>
+<span id="tag1" class="tag">1999</span><span id="tag2" class="tag">Aujourd'hui</span>
 <section id="cartouche">
   <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
   <h1>La Ferrière, 15 mars 1999</h1>
@@ -96,10 +110,11 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
     <div id="reglages" hidden>
       <label for="mode">Façon de comparer</label>
       <select id="mode">
-        <option value="v">Rideau vertical (1999 à gauche)</option>
-        <option value="h">Rideau horizontal (1999 en haut)</option>
+        <option value="v">Séparation verticale (1999 à gauche)</option>
+        <option value="h">Séparation horizontale (1999 en haut)</option>
         <option value="fondu">Transparence</option>
       </select>
+      <label id="bloc-double" class="case"><input type="checkbox" id="double"> Même territoire des deux côtés</label>
       <div id="bloc-opacite" hidden>
         <label for="opacite">Opacité des photos de 1999</label>
         <input id="opacite" type="range" min="0" max="100" value="60">
@@ -144,9 +159,10 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
     for(var i=0;i<8;i++){phi=2*Math.atan(Math.pow((1+e*Math.sin(phi))/(1-e*Math.sin(phi)),e/2)*Math.exp(Li))-Math.PI/2;}
     return [lon*180/Math.PI,phi*180/Math.PI];}
   var fr=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
-  map.on('mousemove click',function(ev){var x=ev.latlng.lng,y=ev.latlng.lat,w=versWgs(x,y);
+  function lire(ev){var x=ev.latlng.lng,y=ev.latlng.lat,w=versWgs(x,y);
     document.getElementById('xy').textContent='X '+fr.format(x)+'  Y '+fr.format(y);
-    document.getElementById('ll').textContent=w[1].toFixed(5).replace('.',',')+'° N  '+Math.abs(w[0]).toFixed(5).replace('.',',')+'° O';});
+    document.getElementById('ll').textContent=w[1].toFixed(5).replace('.',',')+'° N  '+Math.abs(w[0]).toFixed(5).replace('.',',')+'° O';}
+  map.on('mousemove click',lire);
   var bouton=document.getElementById('plier'),carton=document.getElementById('cartouche');
   bouton.addEventListener('click',function(){var p=carton.classList.toggle('plie');bouton.textContent=p?'+':'–';bouton.setAttribute('aria-expanded',String(!p));bouton.title=p?'Déplier le cartouche':'Replier le cartouche';});
   // Fonds actuels de l'IGN : proposés seulement si le navigateur peut les charger
@@ -155,9 +171,38 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
   essai.src=WMS+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLES=&CRS=EPSG:2154&BBOX=370000,6632000,370100,6632100&WIDTH=16&HEIGHT=16&FORMAT=image/png';
   var rideau=document.getElementById('rideau'),volet=map.getPane('photo'),pos=0.5,mode='v';
   function el(id){return document.getElementById(id);}
+  var map2=null,etat='',verrou=false,mire=null;
+  function double(){return !!fond&&mode!=='fondu'&&el('double').checked;}
+  function suivre(src,dst){
+    src.on('move',function(){if(verrou||!double()||src._animatingZoom||dst._animatingZoom)return;
+      verrou=true;dst.setView(src.getCenter(),src.getZoom(),{animate:false});verrou=false;});
+    src.on('zoomanim',function(ev){if(!double()||(dst._animatingZoom&&dst._animateToZoom===ev.zoom))return;
+      dst.setView(ev.center,ev.zoom,{animate:true});});
+    src.on('zoomend',function(){if(verrou||!double()||dst._animatingZoom)return;
+      verrou=true;dst.setView(src.getCenter(),src.getZoom(),{animate:false});verrou=false;});
+    src.on('mousemove',function(ev){if(!double())return;
+      if(!mire)mire=L.marker(ev.latlng,{icon:L.divIcon({className:'mire',iconSize:[22,22]}),interactive:false,keyboard:false});
+      mire.setLatLng(ev.latlng);if(!dst.hasLayer(mire)){mire.remove();mire.addTo(dst);}});
+    src.on('mouseout',function(){if(mire)mire.remove();});
+  }
+  function disposer(){
+    var d=double(),cle=d?mode:'';
+    if(d&&!map2){
+      map2=L.map('carte2',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false});
+      map2.setView(map.getCenter(),map.getZoom(),{animate:false});map2.on('mousemove click',lire);suivre(map,map2);suivre(map2,map);}
+    if(fond){var cible=d?map2:map;if(!cible.hasLayer(fond)){fond.remove();fond.addTo(cible);}}
+    if(cle===etat)return;
+    etat=cle;var c=map.getCenter(),z=map.getZoom();
+    document.body.classList.toggle('dv',cle==='v');document.body.classList.toggle('dh',cle==='h');
+    if(mire)mire.remove();
+    verrou=true;map.invalidateSize({pan:false});map.setView(c,z,{animate:false});
+    if(map2){map2.invalidateSize({pan:false});map2.setView(c,z,{animate:false});}
+    verrou=false;
+  }
   function appliquer(){
-    var actif=!!fond&&mode!=='fondu',t=map.getSize(),o=map.containerPointToLayerPoint([0,0]);
-    rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu';
+    disposer();
+    var actif=!!fond&&mode!=='fondu'&&!double(),t=map.getSize(),o=map.containerPointToLayerPoint([0,0]);
+    rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu'; el('bloc-double').hidden=mode==='fondu';
     photo.setOpacity(fond&&mode==='fondu'?el('opacite').value/100:1);
     if(!actif){volet.style.clipPath='';return;}
     var x1=o.x+(mode==='v'?t.x*pos:t.x),y1=o.y+(mode==='h'?t.y*pos:t.y);
@@ -178,6 +223,7 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
   });
   el('mode').addEventListener('change',function(){mode=this.value;appliquer();});
   el('opacite').addEventListener('input',appliquer);
+  el('double').addEventListener('change',appliquer);
 })();
 </script>
 </body>
