@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Ferrière vue du ciel, mars 1999</title>
+<style>
+/* Plan : la carte occupe tout l'écran ; un cartouche discret, façon marge de cliché IGN, en haut à gauche. */
+:root{
+  --fond:#14161a; --cartouche:#f3f1ea; --encre:#1d2126; --encre-douce:#5a6068;
+  --filet:#c9c5b8; --repere:#b3371f;
+  --titre:"Barlow Condensed","Arial Narrow",sans-serif; --texte:"Barlow","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-family:var(--texte)}
+#carte{position:absolute;inset:0;background:var(--fond);outline:none}
+/* Leaflet : règles indispensables */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:none;font-family:var(--texte)}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.leaflet-tile{visibility:hidden;max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-pane{z-index:400}.leaflet-tile-pane{z-index:200}.leaflet-overlay-pane{z-index:400}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right;margin-right:12px}
+.leaflet-left .leaflet-control{margin-left:12px}
+.leaflet-bottom .leaflet-control{margin-bottom:12px}
+.leaflet-top .leaflet-control{margin-top:12px}
+.leaflet-grab{cursor:grab}.leaflet-dragging .leaflet-grab{cursor:grabbing}
+.leaflet-bar{border-radius:3px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.45)}
+.leaflet-bar a{display:block;width:34px;height:34px;line-height:32px;text-align:center;text-decoration:none;font:600 22px/32px var(--texte);background:var(--cartouche);color:var(--encre);border-bottom:1px solid var(--filet)}
+.leaflet-bar a:last-child{border-bottom:none}
+.leaflet-bar a:hover,.leaflet-bar a:focus-visible{background:#fff;outline:2px solid var(--repere);outline-offset:-2px}
+.leaflet-bar a.leaflet-disabled{color:#a9a69c;cursor:default}
+.leaflet-control-scale-line{background:rgba(243,241,234,.88);color:var(--encre);border:1.5px solid var(--encre);border-top:none;padding:1px 6px 2px;font:500 12px var(--texte);font-variant-numeric:tabular-nums;white-space:nowrap;box-sizing:border-box}
+/* Cartouche */
+#cartouche{position:absolute;z-index:1000;top:12px;left:12px;max-width:min(330px,calc(100% - 24px));box-sizing:border-box;background:var(--cartouche);border-left:5px solid var(--repere);border-radius:2px;padding:12px 14px 12px 13px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#cartouche h1{margin:0;font:600 25px/1.05 var(--titre);letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
+#cartouche p{margin:5px 0 0;font-size:13px;line-height:1.4;color:var(--encre-douce)}
+#marge{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font:500 12px/1.5 var(--texte);font-variant-numeric:tabular-nums;color:var(--encre);display:grid;grid-template-columns:auto 1fr;gap:0 10px}
+#marge span:nth-child(odd){color:var(--encre-douce)}
+#comparer{display:none;margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
+#comparer label{display:block;color:var(--encre-douce);margin-bottom:3px}
+#comparer select,#comparer input{width:100%;box-sizing:border-box;font:inherit}
+#comparer select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
+#comparer input[type=range]{accent-color:var(--repere);margin:0}
+#comparer select:focus-visible,#comparer input:focus-visible,#plier:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
+#plier{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:600 16px/1 var(--texte);cursor:pointer}
+#plier:hover{background:#fff}
+#cartouche p[hidden]{display:none}
+#cartouche.plie p,#cartouche.plie #marge,#cartouche.plie #comparer{display:none!important}
+#cartouche h1{padding-right:34px}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="carte" tabindex="0" aria-label="Orthophotographie de La Ferrière en 1999"></div>
+<section id="cartouche">
+  <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
+  <h1>La Ferrière, 15 mars 1999</h1>
+  <p>Assemblage de 40 photographies aériennes de l'IGN, redressées sur le relief. Zoomez jusqu'au grain du film.</p>
+  <div id="marge">
+    <span>Mission</span><span>IGN 1999 CDP 9777, 1/4000</span>
+    <span>Résolution</span><span>8,5 cm par pixel</span>
+    <span>Lambert-93</span><span id="xy">déplacez le pointeur</span>
+    <span>WGS 84</span><span id="ll">&nbsp;</span>
+  </div>
+  <p id="enligne" hidden>Version en ligne : détail maximal sur le bourg, 17 cm par pixel ailleurs.</p>
+  <div id="comparer">
+    <label for="fond">Comparer avec aujourd'hui</label>
+    <select id="fond">
+      <option value="">Aucun fond</option>
+      <option value="ORTHOIMAGERY.ORTHOPHOTOS">Photographies aériennes récentes</option>
+      <option value="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2">Plan IGN</option>
+    </select>
+    <label for="opacite">Opacité des photos de 1999</label>
+    <input id="opacite" type="range" min="0" max="100" value="100">
+  </div>
+</section>
+<script src="leaflet.js"></script>
+<script src="tiles.js"></script>
+<script>
+(function(){
+  var X0=367600, Y1=6634700, RES=0.085, NZ=6, TS=2048, R0=RES*Math.pow(2,NZ);
+  if(window.TK!==undefined) document.getElementById('enligne').hidden=false;
+  var NAT=0; Object.keys(window.TILES).forEach(function(k){var z=parseInt(k,10); if(z>NAT) NAT=z;});
+  var crs=L.extend({},L.CRS.Simple,{code:'EPSG:2154',transformation:new L.Transformation(1/R0,-X0/R0,-1/R0,Y1/R0)});
+  var map=L.map('carte',{crs:crs,minZoom:0,maxZoom:NZ+2,zoomSnap:0.5,zoomDelta:0.5,attributionControl:false,zoomControl:false,maxBoundsViscosity:0.6});
+  L.control.zoom({position:'bottomright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
+  L.control.scale({imperial:false,position:'bottomleft',maxWidth:160}).addTo(map);
+  var Couche=L.TileLayer.extend({
+    getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=window.TILES[key];if(t===undefined)return '';if(t>=10)return 't/'+(t-10)+(t-10<window.TK?'.jpg':'.webp');return ['tiles/','tiles2/','tiles3/'][t>>1]+key+((t&1)?'.webp':'.jpg');},
+    createTile:function(c,done){var key=c.z+'/'+c.x+'/'+c.y;
+      if(window.TILES[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
+      var d=document.createElement('div'),pc={z:c.z-1,x:c.x>>1,y:c.y>>1};
+      if(c.z>0&&window.TILES[pc.z+'/'+pc.x+'/'+pc.y]!==undefined){ // détail absent : on agrandit la tuile du niveau au-dessus
+        d.style.backgroundImage='url('+this.getTileUrl(pc)+')';d.style.backgroundSize='200% 200%';
+        d.style.backgroundPosition=((c.x&1)?'100%':'0')+' '+((c.y&1)?'100%':'0');}
+      setTimeout(function(){done(null,d)},0);return d;}
+  });
+  var photo=new Couche('',{tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false}).addTo(map);
+  photo.setZIndex(5);
+  var emprise=L.latLngBounds([6629700,367700],[6634650,372700]);
+  map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.4));
+  // Lambert-93 vers longitude/latitude (formules IGN, ellipsoïde GRS80)
+  function versWgs(x,y){var n=0.7256077650532670,C=11754255.426096,xs=700000,ys=12655612.049876,e=0.0818191910428158;
+    var dx=x-xs,dy=y-ys,Rr=Math.sqrt(dx*dx+dy*dy),g=Math.atan(-dx/dy),lon=g/n+3*Math.PI/180,Li=-Math.log(Rr/C)/n;
+    var phi=2*Math.atan(Math.exp(Li))-Math.PI/2;
+    for(var i=0;i<8;i++){phi=2*Math.atan(Math.pow((1+e*Math.sin(phi))/(1-e*Math.sin(phi)),e/2)*Math.exp(Li))-Math.PI/2;}
+    return [lon*180/Math.PI,phi*180/Math.PI];}
+  var fr=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+  map.on('mousemove click',function(ev){var x=ev.latlng.lng,y=ev.latlng.lat,w=versWgs(x,y);
+    document.getElementById('xy').textContent='X '+fr.format(x)+'  Y '+fr.format(y);
+    document.getElementById('ll').textContent=w[1].toFixed(5).replace('.',',')+'° N  '+Math.abs(w[0]).toFixed(5).replace('.',',')+'° O';});
+  var bouton=document.getElementById('plier'),carton=document.getElementById('cartouche');
+  bouton.addEventListener('click',function(){var p=carton.classList.toggle('plie');bouton.textContent=p?'+':'–';bouton.setAttribute('aria-expanded',String(!p));bouton.title=p?'Déplier le cartouche':'Replier le cartouche';});
+  // Fonds actuels de l'IGN : proposés seulement si le navigateur peut les charger
+  var WMS='https://data.geopf.fr/wms-r/wms',fond=null,essai=new Image();
+  essai.onload=function(){document.getElementById('comparer').style.display='block';};
+  essai.src=WMS+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLES=&CRS=EPSG:2154&BBOX=370000,6632000,370100,6632100&WIDTH=16&HEIGHT=16&FORMAT=image/png';
+  document.getElementById('fond').addEventListener('change',function(){
+    if(fond){map.removeLayer(fond);fond=null;}
+    if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);
+      var o=document.getElementById('opacite');if(o.value==='100'){o.value='60';photo.setOpacity(0.6);}}
+  });
+  document.getElementById('opacite').addEventListener('input',function(){photo.setOpacity(this.value/100);});
+})();
+</script>
+</body>
+</html>
