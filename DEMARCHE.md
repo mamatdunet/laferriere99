@@ -114,6 +114,26 @@ Elle a demandé trois essais.
 2. Un déploiement Vercel qui reconstruisait la mosaïque à la volée à partir des clichés de l'IGN. Le serveur de l'IGN a refusé les téléchargements depuis la machine de Vercel (erreur 403). Je n'ai pas cherché à contourner ce refus.
 3. Ce dépôt GitHub, relié à Vercel : les tuiles y sont versionnées telles quelles et le site est servi comme un site statique. C'est la solution en place.
 
+## La seconde date : février 1985
+
+Le 5 décembre 2026, à la demande de Matthieu, j'ai ajouté une deuxième mosaïque, tirée de la mission IGN 1985 FR 3777 (1/5000, focale 151,79 mm lue dans la marge, prises de vue des 20 et 22 février 1985). Sur les 171 clichés de la mission, 50 touchent l'emprise de la carte et 39 ont pu être calés.
+
+La chaîne est la même, avec trois différences.
+
+- **La référence.** Les clichés de 1985 sont comparés à la mosaïque de 1999 elle-même, complétée par l'orthophoto IGN 2000-2005 là où 1999 ne couvre pas. Comme en 1999, la comparaison directe par points d'intérêt a échoué (une douzaine de correspondances par cliché, quatorze ans d'écart). C'est encore la comparaison des contours, bloc par bloc, qui a marché : environ 2 000 points de calage.
+- **La hauteur de vol.** Les clichés situés hors de toute référence dérivaient en altitude (le bloc rétrécissait par ses extrémités). Je les ai retenus à la hauteur de leurs voisins bien calés, et seuls les clichés ayant au moins 8 points de calage entrent dans la mosaïque.
+- **La résolution.** Les scans font environ 10,7 cm par pixel. Les tuiles sont rendues sur la grille de 1999 (8,5 cm), donc légèrement agrandies, pour que les deux dates se superposent tuile à tuile.
+
+![Décalages entre le brouillon de 1985 et la référence](docs/calage-1985.jpg)
+
+**Résultat.** L'écart médian entre clichés voisins est de 1,4 pixel ; 90 % des points de liaison sont à moins de 5,3 pixels, ce qui est moins bon qu'en 1999 (3,2). L'écart médian aux points de calage est de 2 m, mais il mêle l'erreur de calage et les vrais changements du paysage en quatorze ans. Sur le bourg, les deux mosaïques se superposent à un ou deux mètres près :
+
+![Le même carrefour en 1985 et en 1999](docs/1985-1999.jpg)
+
+Je n'ai contrôlé la superposition que sur le bourg et quelques secteurs. Aux extrémités de la bande, où les points de calage sont rares, l'écart peut être plus grand. Les encoches du cadre de la caméra restent visibles par endroits sur les bords de la mosaïque.
+
+Les programmes sont dans [`fabrication/mission1985/`](fabrication/mission1985/), tels qu'ils ont servi, chemins en dur compris.
+
 ## Ce qu'il faut savoir avant de s'en servir
 
 - **Précision.** La carte est calée sur l'orthophoto IGN 2000-2005, elle-même précise à 1 ou 2 m. Elle ne peut pas être meilleure que sa référence. Elle ne remplace pas un plan de géomètre.

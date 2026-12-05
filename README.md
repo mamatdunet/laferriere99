@@ -1,6 +1,6 @@
-# La Ferrière vue du ciel, 15 mars 1999
+# La Ferrière vue du ciel, 1985 et 1999
 
-Orthomosaïque navigable de La Ferrière (Vendée), assemblée à partir de 40 photographies aériennes de l'IGN.
+Deux orthomosaïques navigables de La Ferrière (Vendée), assemblées à partir de photographies aériennes de l'IGN : le 15 mars 1999 (40 clichés) et les 20 et 22 février 1985 (une quarantaine de clichés). On passe de l'une à l'autre, et on les compare entre elles ou avec les fonds actuels.
 
 **Voir la carte : https://laferriere99.vercel.app**
 
@@ -12,14 +12,16 @@ L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel
 
 - **Source** : IGN, [Remonter le temps](https://remonterletemps.ign.fr/), mission 1999 CDP 9777 (N99000071), clichés 8470 à 8509, échelle 1/4000, prise de vue du 15 mars 1999.
 - **Résolution** : 8,5 cm par pixel, soit la résolution d'origine des scans.
+- **Seconde date** : IGN, mission 1985 FR 3777 (identifiant 1326-0101, classée en 1984 sur *Remonter le temps*), échelle 1/5000, prises de vue des 20 et 22 février 1985. Scans à 10,7 cm par pixel environ. La mission ne couvre qu'une bande en diagonale, du Bois Imbert au nord-est du bourg ; le nord-ouest de la carte (Artipôle, l'Audouardière) n'y figure pas.
 - **Projection** : Lambert-93 (EPSG:2154). Clichés redressés avec le modèle de terrain IGN et calés sur l'orthophoto IGN 2000-2005 ; précision de l'ordre de 1 à 2 m.
 
 ## Contenu
 
-- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique. Elle signale 18 lieux qui ont changé depuis 1999 (liste `LIEUX` dans le script), chacun avec une notice et un lien direct de la forme `#lieu-4`. Une visite guidée en 8 étapes (liste `VISITE`, lien direct `#visite`) enchaîne les vues et ouvre le rideau de comparaison.
+- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique. Deux boutons basculent entre 1985 et 1999. Elle signale 18 lieux qui ont changé depuis 1999 et 9 lieux transformés entre 1985 et 1999 (liste `LIEUX` dans le script, les seconds marqués `per:'85'`), chacun avec une notice et un lien direct de la forme `#lieu-4`. Une visite guidée en 10 étapes (liste `VISITE`, lien direct `#visite`) enchaîne les vues et ouvre le rideau de comparaison.
 - `emprise1999.js` : le contour du bâti de 1999, tracé en rouge dès qu'on compare avec aujourd'hui. Il enveloppe les bâtiments construits avant 1999 d'après la Base de données nationale des bâtiments (BDNB), avec une correction manuelle sur les zones d'activités, où les bâtiments actuels ne permettent pas de retrouver ceux de l'époque.
 - `tiles/{z}/{x}/{y}` : pyramide de tuiles de 2048 px, du niveau 0 (vue d'ensemble) au niveau 6 (pleine résolution). Tuiles pleines en JPEG, tuiles de bord en WebP avec transparence.
 - `tiles.js` : index des tuiles existantes.
+- `tiles85/` et `tiles85.js` : la même pyramide et son index pour 1985, sur la même grille (JPEG et WebP en qualité 84).
 - `DEMARCHE.md` et `docs/` : le récit de la fabrication et ses figures.
 - `fabrication/` : les programmes.
 

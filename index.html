@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>La Ferrière vue du ciel, mars 1999</title>
+<title>La Ferrière vue du ciel, 1985 et 1999</title>
 <style>
 /* Plan : la carte occupe tout l'écran ; un cartouche discret, façon marge de cliché IGN, en haut à gauche. */
 :root{
   --fond:#14161a; --cartouche:#f3f1ea; --encre:#1d2126; --encre-douce:#5a6068;
-  --filet:#c9c5b8; --repere:#b3371f;
+  --filet:#c9c5b8; --repere:#b3371f; --repere85:#1f5f8b;
   --titre:"Barlow Condensed","Arial Narrow",sans-serif; --texte:"Barlow","Helvetica Neue",Arial,sans-serif;
   color-scheme:dark;
 }
@@ -48,11 +48,12 @@ html,body{height:100%;margin:0;background:var(--fond);color:var(--encre);font-fa
 #marge span:nth-child(odd){color:var(--encre-douce)}
 #comparer{display:none;margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
 #comparer label,#comparer .lbl{display:block;color:var(--encre-douce);margin-bottom:3px}
-#modes{display:flex;margin-bottom:8px}
-#modes button{flex:1;padding:6px 4px;border:1px solid var(--filet);margin-left:-1px;background:#fff;color:var(--encre);font:500 12.5px/1.2 var(--texte);cursor:pointer}
-#modes button:first-child{margin-left:0;border-radius:2px 0 0 2px}#modes button:last-child{border-radius:0 2px 2px 0}
-#modes button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff;position:relative}
-#modes button:focus-visible{outline:2px solid var(--repere);outline-offset:1px;position:relative}
+#modes,#annees{display:flex;margin-bottom:8px}
+#annees{margin:9px 0 0}
+#modes button,#annees button{flex:1;padding:6px 4px;border:1px solid var(--filet);margin-left:-1px;background:#fff;color:var(--encre);font:500 12.5px/1.2 var(--texte);cursor:pointer}
+#modes button:first-child,#annees button:first-child{margin-left:0;border-radius:2px 0 0 2px}#modes button:last-child,#annees button:last-child{border-radius:0 2px 2px 0}
+#modes button[aria-pressed=true],#annees button[aria-pressed=true]{background:var(--repere);border-color:var(--repere);color:#fff;position:relative}
+#modes button:focus-visible,#annees button:focus-visible{outline:2px solid var(--repere);outline-offset:1px;position:relative}
 #comparer select,#comparer input{width:100%;box-sizing:border-box;font:inherit}
 #comparer select{padding:5px 6px;background:#fff;color:var(--encre);border:1px solid var(--filet);border-radius:2px;margin-bottom:8px}
 #comparer input[type=range]{accent-color:var(--repere);margin:0}
@@ -84,22 +85,27 @@ body.dh #tag1{right:12px;top:12px} body.dh #tag2{right:12px;top:calc(50% + 15px)
 #plier{position:absolute;top:8px;right:8px;width:26px;height:26px;border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:600 16px/1 var(--texte);cursor:pointer}
 #plier:hover{background:#fff}
 #cartouche p[hidden]{display:none}
-#cartouche.plie p,#cartouche.plie #marge,#cartouche.plie #comparer{display:none!important}
+#cartouche.plie p,#cartouche.plie #marge,#cartouche.plie #comparer,#cartouche.plie #annees,#cartouche.plie #bloc-montrer{display:none!important}
 #cartouche h1{padding-right:34px}
 /* Lieux qui ont changé : repères numérotés sur la carte, liste dans le cartouche, notice en bas d'écran */
-#lieux{margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
-#lieux summary{cursor:pointer;font-weight:600;color:var(--encre)}
-#lieux summary:focus-visible,#lieux button:focus-visible,#notice button:focus-visible,.repere:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
-#lieux label.case{display:flex;gap:7px;align-items:center;margin:7px 0 4px;cursor:pointer}
-#lieux label.case input{margin:0;accent-color:var(--repere)}
-#liste{list-style:none;margin:0;padding:0;max-height:min(38vh,330px);overflow:auto;counter-reset:lieu}
-#liste li{counter-increment:lieu}
-#liste button{display:flex;gap:8px;width:100%;padding:4px 2px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;border-radius:2px}
-#liste button::before{content:counter(lieu);flex:none;width:20px;height:20px;border-radius:50%;background:var(--repere);color:#fff;font:600 11px/20px var(--texte);text-align:center;font-variant-numeric:tabular-nums}
-#liste button:hover,#liste button[aria-current=true]{background:#fff}
-#cartouche.plie #lieux{display:none}
+#lieux,#lieux85{margin-top:9px;padding-top:9px;border-top:1px solid var(--filet);font-size:13px}
+#lieux85{margin-top:6px;padding-top:6px;border-top:0}
+#bloc-montrer{margin-top:9px;padding-top:8px;border-top:1px solid var(--filet);font-size:13px}
+#lieux summary,#lieux85 summary{cursor:pointer;font-weight:600;color:var(--encre)}
+#lieux summary:focus-visible,#lieux button:focus-visible,#lieux85 summary:focus-visible,#lieux85 button:focus-visible,#notice button:focus-visible,.repere:focus-visible{outline:2px solid var(--repere);outline-offset:1px}
+#bloc-montrer label{display:flex;gap:7px;align-items:center;cursor:pointer}
+#bloc-montrer input{margin:0;accent-color:var(--repere)}
+#liste,#liste85{list-style:none;margin:4px 0 0;padding:0;max-height:min(30vh,260px);overflow:auto;counter-reset:lieu}
+#liste85{counter-reset:lieu 18}
+#liste li,#liste85 li{counter-increment:lieu}
+#liste button,#liste85 button{display:flex;gap:8px;width:100%;padding:4px 2px;border:0;background:none;color:var(--encre);font:inherit;text-align:left;cursor:pointer;border-radius:2px}
+#liste button::before,#liste85 button::before{content:counter(lieu);flex:none;width:20px;height:20px;border-radius:50%;background:var(--repere);color:#fff;font:600 11px/20px var(--texte);text-align:center;font-variant-numeric:tabular-nums}
+#liste85 button::before{background:var(--repere85)}
+#liste button:hover,#liste button[aria-current=true],#liste85 button:hover,#liste85 button[aria-current=true]{background:#fff}
+#cartouche.plie #lieux,#cartouche.plie #lieux85{display:none}
 .repere{box-sizing:border-box;border-radius:50%;background:var(--repere);color:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.6);font:600 12px/22px var(--texte);text-align:center;font-variant-numeric:tabular-nums;cursor:pointer;pointer-events:auto}
 .repere.actif{background:#fff;color:var(--repere);border-color:var(--repere)}
+.repere.r85{background:var(--repere85)}.repere.r85.actif{background:#fff;color:var(--repere85);border-color:var(--repere85)}
 #notice{position:absolute;z-index:1000;left:50%;bottom:16px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));box-sizing:border-box;background:var(--cartouche);border-top:5px solid var(--repere);border-radius:2px;padding:10px 14px 12px;box-shadow:0 2px 14px rgba(0,0,0,.55);font-size:13px;line-height:1.4}
 #notice[hidden]{display:none}
 #notice h2{margin:0 30px 6px 0;font:600 20px/1.1 var(--titre);letter-spacing:.02em;text-transform:uppercase;text-wrap:balance}
@@ -110,8 +116,7 @@ body.dh #tag1{right:12px;top:12px} body.dh #tag2{right:12px;top:calc(50% + 15px)
 #notice .actions{display:flex;gap:6px;align-items:center;margin-top:10px}
 #notice button{border:1px solid var(--filet);border-radius:2px;background:transparent;color:var(--encre);font:500 13px/1 var(--texte);padding:7px 10px;cursor:pointer}
 #notice button:hover{background:#fff}
-#voir{display:none;margin-right:auto;border-color:var(--repere)!important}
-body.cmp #voir{display:inline-block}
+#voir{margin-right:auto;border-color:var(--repere)!important}
 #fermer{position:absolute;top:8px;right:8px;width:26px;height:26px;padding:0!important;font-size:16px!important}
 /* Emprise bâtie de 1999 (tracé vectoriel) et visite guidée */
 .leaflet-overlay-pane svg{pointer-events:none}
@@ -133,58 +138,67 @@ body.cmp #visiter{display:block}
 </head>
 <body>
 <div id="carte" tabindex="0" aria-label="Orthophotographie de La Ferrière en 1999"></div>
-<div id="carte2" tabindex="0" aria-label="Le même territoire aujourd'hui"></div>
+<div id="carte2" tabindex="0" aria-label="Le même territoire, pour comparer"></div>
 <span id="tag1" class="tag">1999</span><span id="tag2" class="tag">Aujourd'hui</span>
 <section id="cartouche">
   <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
-  <h1>La Ferrière, 15 mars 1999</h1>
-  <p>Assemblage de 40 photographies aériennes de l'IGN, redressées sur le relief. Zoomez jusqu'au grain du film.</p>
+  <h1 id="titre">La Ferrière, 15 mars 1999</h1>
+  <p id="chapo">Assemblage de 40 photographies aériennes de l'IGN, redressées sur le relief. Zoomez jusqu'au grain du film.</p>
+  <div id="annees" role="group" aria-label="Année des photographies affichées">
+    <button type="button" data-a="1985" aria-pressed="false">Février 1985</button>
+    <button type="button" data-a="1999" aria-pressed="true">Mars 1999</button>
+  </div>
   <div id="marge">
-    <span>Mission</span><span>IGN 1999 CDP 9777, 1/4000</span>
-    <span>Résolution</span><span>8,5 cm par pixel</span>
+    <span>Mission</span><span id="m-mission">IGN 1999 CDP 9777, 1/4000</span>
+    <span>Résolution</span><span id="m-res">8,5 cm par pixel</span>
     <span>Lambert-93</span><span id="xy">déplacez le pointeur</span>
     <span>WGS 84</span><span id="ll">&nbsp;</span>
   </div>
   <p id="enligne" hidden>Version en ligne : détail maximal sur le bourg, 17 cm par pixel ailleurs.</p>
   <div id="comparer">
-    <label for="fond">Comparer avec aujourd'hui</label>
+    <label for="fond">Comparer avec</label>
     <select id="fond">
-      <option value="">Aucun fond</option>
-      <option value="ORTHOIMAGERY.ORTHOPHOTOS">Photographies aériennes récentes</option>
-      <option value="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2">Plan IGN</option>
+      <option value="">Rien : la photo seule</option>
+      <option value="autre" id="opt-autre">Les photographies de 1985</option>
+      <option value="ORTHOIMAGERY.ORTHOPHOTOS">Aujourd'hui : photographies aériennes récentes</option>
+      <option value="GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2">Aujourd'hui : plan IGN</option>
     </select>
     <span class="lbl" id="lbl-modes">Façon de comparer</span>
     <div id="modes" role="group" aria-labelledby="lbl-modes">
-      <button type="button" data-m="v" aria-pressed="false" title="Séparation verticale : 1999 à gauche, aujourd'hui à droite">Gauche / droite</button>
-      <button type="button" data-m="h" aria-pressed="false" title="Séparation horizontale : 1999 en haut, aujourd'hui en bas">Haut / bas</button>
-      <button type="button" data-m="fondu" aria-pressed="false" title="Les photos de 1999 en transparence sur le fond actuel">Transparence</button>
+      <button type="button" data-m="v" aria-pressed="false" title="Séparation verticale : la photo ancienne à gauche, l'élément de comparaison à droite">Gauche / droite</button>
+      <button type="button" data-m="h" aria-pressed="false" title="Séparation horizontale : la photo ancienne en haut, l'élément de comparaison en bas">Haut / bas</button>
+      <button type="button" data-m="fondu" aria-pressed="false" title="La photo ancienne en transparence sur l'élément de comparaison">Transparence</button>
     </div>
     <div id="reglages" hidden>
       <label class="case"><input type="checkbox" id="contour" checked> Contour du bâti de 1999</label>
       <label id="bloc-double" class="case"><input type="checkbox" id="double"> Même territoire des deux côtés</label>
       <div id="bloc-opacite" hidden>
-        <label for="opacite">Opacité des photos de 1999</label>
+        <label for="opacite" id="lbl-opacite">Opacité des photos de 1999</label>
         <input id="opacite" type="range" min="0" max="100" value="60">
       </div>
     </div>
   </div>
-  <button id="visiter" type="button">▶ Visite guidée : 25 ans en 8 étapes</button>
+  <button id="visiter" type="button">▶ Visite guidée : 40 ans en 10 étapes</button>
+  <div id="bloc-montrer"><label><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label></div>
   <details id="lieux" open>
     <summary>18 lieux qui ont changé depuis 1999</summary>
-    <label class="case"><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label>
     <ol id="liste"></ol>
   </details>
+  <details id="lieux85">
+    <summary id="titre85">Lieux transformés entre 1985 et 1999</summary>
+    <ol id="liste85"></ol>
+  </details>
 </section>
-<div id="rideau" class="v" role="slider" tabindex="0" aria-label="Limite entre 1999 et aujourd'hui" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
+<div id="rideau" class="v" role="slider" tabindex="0" aria-label="Limite entre les deux images" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" hidden>
   <span class="poignee" aria-hidden="true"></span>
-  <span class="etq avant">1999</span><span class="etq apres">Aujourd'hui</span>
+  <span class="etq avant" id="etq1">1999</span><span class="etq apres" id="etq2">Aujourd'hui</span>
 </div>
 <aside id="notice" aria-live="polite" hidden>
   <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
   <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
   <p id="n-etape" hidden></p>
   <p id="n-texte" hidden></p>
-  <dl id="n-dl"><dt>1999</dt><dd id="n-avant"></dd><dt>Aujourd'hui</dt><dd id="n-apres"></dd></dl>
+  <dl id="n-dl"><dt id="n-dt1">1999</dt><dd id="n-avant"></dd><dt id="n-dt2">Aujourd'hui</dt><dd id="n-apres"></dd></dl>
   <div class="actions">
     <button id="voir" type="button">Comparer avec aujourd'hui</button>
     <button id="quitter" type="button" hidden>Quitter la visite</button>
@@ -194,6 +208,7 @@ body.cmp #visiter{display:block}
 </aside>
 <script src="leaflet.js"></script>
 <script src="tiles.js"></script>
+<script src="tiles85.js"></script>
 <script src="emprise1999.js"></script>
 <script>
 (function(){
@@ -205,17 +220,25 @@ body.cmp #visiter{display:block}
   L.control.zoom({position:'bottomright',zoomInTitle:'Zoomer',zoomOutTitle:'Dézoomer'}).addTo(map);
   L.control.scale({imperial:false,position:'bottomleft',maxWidth:160}).addTo(map);
   var Couche=L.TileLayer.extend({
-    getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=window.TILES[key];if(t===undefined)return '';if(t>=10)return 't/'+(t-10)+(t-10<window.TK?'.jpg':'.webp');return ['tiles/','tiles2/','tiles3/'][t>>1]+key+((t&1)?'.webp':'.jpg');},
+    getTileUrl:function(c){var key=c.z+'/'+c.x+'/'+c.y,t=this.options.idx[key];if(t===undefined)return '';if(this.options.dir)return this.options.dir+key+(t?'.webp':'.jpg');if(t>=10)return 't/'+(t-10)+(t-10<window.TK?'.jpg':'.webp');return ['tiles/','tiles2/','tiles3/'][t>>1]+key+((t&1)?'.webp':'.jpg');},
     createTile:function(c,done){var key=c.z+'/'+c.x+'/'+c.y;
-      if(window.TILES[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
+      var I=this.options.idx;if(I[key]!==undefined) return L.TileLayer.prototype.createTile.call(this,c,done);
       var d=document.createElement('div'),pc={z:c.z-1,x:c.x>>1,y:c.y>>1};
-      if(c.z>0&&window.TILES[pc.z+'/'+pc.x+'/'+pc.y]!==undefined){ // détail absent : on agrandit la tuile du niveau au-dessus
+      if(c.z>0&&I[pc.z+'/'+pc.x+'/'+pc.y]!==undefined){ // détail absent : on agrandit la tuile du niveau au-dessus
         d.style.backgroundImage='url('+this.getTileUrl(pc)+')';d.style.backgroundSize='200% 200%';
         d.style.backgroundPosition=((c.x&1)?'100%':'0')+' '+((c.y&1)?'100%':'0');}
       setTimeout(function(){done(null,d)},0);return d;}
   });
   map.createPane('photo').style.zIndex=250;
-  var photo=new Couche('',{pane:'photo',tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false}).addTo(map);
+  // Deux missions : celle du dessus (an) se compare à l'autre ou aux fonds actuels
+  var ANS={
+    '1999':{idx:window.TILES,dir:'',titre:"La Ferrière, 15 mars 1999",chapo:"Assemblage de 40 photographies aériennes de l'IGN, redressées sur le relief. Zoomez jusqu'au grain du film.",mission:"IGN 1999 CDP 9777, 1/4000",res:"8,5 cm par pixel"},
+    '1985':{idx:window.TILES85||{},dir:'tiles85/',titre:"La Ferrière, février 1985",chapo:"Assemblage d'une quarantaine de photographies aériennes de l'IGN, prises les 20 et 22 février 1985. La mission ne couvre qu'une bande en diagonale, du Bois Imbert au nord-est du bourg.",mission:"IGN 1985 FR 3777, 1/5000",res:"10,7 cm par pixel"}
+  };
+  var an='1999',A85=!!window.TILES85;
+  function autre(){return an==='1999'?'1985':'1999';}
+  function couche(a,o){return new Couche('',L.extend({idx:ANS[a].idx,dir:ANS[a].dir,tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false},o));}
+  var photo=couche(an,{pane:'photo'}).addTo(map);
   photo.setZIndex(5);
   var emprise=L.latLngBounds([6629700,367700],[6634650,372700]);
   map.fitBounds(emprise); map.setMaxBounds(emprise.pad(0.4));
@@ -234,7 +257,9 @@ body.cmp #visiter{display:block}
   bouton.addEventListener('click',function(){var p=carton.classList.toggle('plie');bouton.textContent=p?'+':'–';bouton.setAttribute('aria-expanded',String(!p));bouton.title=p?'Déplier le cartouche':'Replier le cartouche';});
   // Fonds actuels de l'IGN : proposés seulement si le navigateur peut les charger
   var WMS='https://data.geopf.fr/wms-r/wms',fond=null,essai=new Image();
-  essai.onload=function(){document.getElementById('comparer').style.display='block';document.body.classList.add('cmp');};
+  essai.onload=function(){document.body.classList.add('cmp');};
+  essai.onerror=function(){Array.prototype.forEach.call(document.getElementById('fond').options,function(o){if(o.value&&o.value!=='autre')o.disabled=true;});};
+  if(A85){document.getElementById('comparer').style.display='block';}else{essai.addEventListener('load',function(){document.getElementById('comparer').style.display='block';});document.getElementById('annees').style.display='none';document.getElementById('opt-autre').remove();document.getElementById('lieux85').style.display='none';}
   essai.src=WMS+'?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLES=&CRS=EPSG:2154&BBOX=370000,6632000,370100,6632100&WIDTH=16&HEIGHT=16&FORMAT=image/png';
   var rideau=document.getElementById('rideau'),volet=map.getPane('photo'),pos=0.5,mode='v';
   function el(id){return document.getElementById(id);}
@@ -272,6 +297,8 @@ body.cmp #visiter{display:block}
     Array.prototype.forEach.call(el('modes').children,function(b){b.setAttribute('aria-pressed',String(!!fond&&b.getAttribute('data-m')===mode));});
     rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu'; el('bloc-double').hidden=mode==='fondu';
     photo.setOpacity(fond&&mode==='fondu'?el('opacite').value/100:1);
+    var nb=!fond?'':el('fond').value==='autre'?autre():el('fond').value.indexOf('PLAN')>=0?'Plan actuel':"Aujourd'hui";
+    el('etq1').textContent=el('tag1').textContent=an;el('etq2').textContent=el('tag2').textContent=nb;el('lbl-opacite').textContent='Opacité des photos de '+an;
     tracer();
     if(!actif){volet.style.clipPath='';return;}
     var x1=o.x+(mode==='v'?t.x*pos:t.x),y1=o.y+(mode==='h'?t.y*pos:t.y);
@@ -294,13 +321,25 @@ body.cmp #visiter{display:block}
     var r=el('carte').getBoundingClientRect();placer(mode==='v'?(ev.clientX-r.left)/r.width:(ev.clientY-r.top)/r.height);});
   rideau.addEventListener('keydown',function(ev){var d={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[ev.key];if(d){placer(pos+d*0.02);ev.preventDefault();}});
   el('fond').addEventListener('change',function(){
-    if(fond){map.removeLayer(fond);fond=null;}
-    if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);}
+    if(fond){fond.remove();fond=null;}
+    if(this.value==='autre'){fond=couche(autre(),{zIndex:1}).addTo(map);}
+    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);}
     appliquer();
   });
+  function annee(a){ // change la mission affichée au-dessus ; si on comparait les deux missions, elles échangent leurs places
+    if(a===an||!ANS[a]||(a==='1985'&&!A85))return;
+    an=a;photo.remove();photo=couche(an,{pane:'photo'}).addTo(map);photo.setZIndex(5);
+    el('titre').textContent=ANS[a].titre;el('chapo').textContent=ANS[a].chapo;el('m-mission').textContent=ANS[a].mission;el('m-res').textContent=ANS[a].res;
+    el('carte').setAttribute('aria-label','Orthophotographie de La Ferrière en '+a);
+    Array.prototype.forEach.call(el('annees').children,function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-a')===a));});
+    var o=el('opt-autre');if(o)o.textContent='Les photographies de '+autre();
+    var f=el('fond');if(f.value==='autre')f.dispatchEvent(new Event('change'));else appliquer();
+    libelle();
+  }
+  Array.prototype.forEach.call(el('annees').children,function(b){b.addEventListener('click',function(){if(etape>=0)quitter(true);annee(b.getAttribute('data-a'));});});
   // Boutons de mode : toujours visibles ; sans fond choisi, un clic affiche d'office les photographies récentes
   Array.prototype.forEach.call(el('modes').children,function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-m');
-    if(fond)appliquer();else{var f=el('fond');f.value='ORTHOIMAGERY.ORTHOPHOTOS';f.dispatchEvent(new Event('change'));}});});
+    if(fond)appliquer();else{var f=el('fond');f.value=document.body.classList.contains('cmp')?'ORTHOIMAGERY.ORTHOPHOTOS':'autre';f.dispatchEvent(new Event('change'));}});});
   el('opacite').addEventListener('input',appliquer);
   el('double').addEventListener('change',appliquer);
   el('contour').addEventListener('change',appliquer);
@@ -317,20 +356,34 @@ body.cmp #visiter{display:block}
     {t:"La ZAC du Plessis",x:370620,y:6632180,z:4,a:"Des champs au bord du lotissement.",b:"La première tranche d'une ZAC créée en 2010 : 16 maisons et la résidence Le Riot, livrée à l'été 2025. Près de 18 hectares restent à aménager."},
     {t:"Le domaine du Plessis-Bergeret",x:370300,y:6631700,z:3.5,a:"Un château, une ferme et un parking au bord de l'étang.",b:"Un centre de formation (IFACOM), agrandi en 2001, 2003, 2005 puis 2011-2013. L'étang, acquis par le Département en 2005, est devenu espace naturel sensible."},
     {t:"Le Bois Imbert, côté est",x:369100,y:6631550,z:3,a:"Des champs à l'est de la zone industrielle, ouverte en 1987.",b:"Une vaste plateforme d'activités, gagnée sur les terres agricoles."},
-    {t:"Le Bois Imbert, cœur de zone",x:368820,y:6631480,z:3.5,a:"Un immense parc de véhicules, alignés par centaines.",b:"Le parc a disparu ; la zone s'est remplie d'ateliers, de stocks de bois et de matériaux."},
+    {t:"Le Bois Imbert, cœur de zone",x:368820,y:6631480,z:3.5,a:"Des véhicules alignés par centaines sur près de 2 hectares : très probablement la casse automobile autorisée ici en 1988 et étendue en 1992.",b:"Le parc a disparu ; la zone s'est remplie d'ateliers, de stocks de bois et de matériaux."},
     {t:"De la mairie au pôle culturel",x:370770,y:6632840,z:4.5,a:"La mairie, agrandie en 1996, au bord de son parc.",b:"Incendiée en décembre 2019, la mairie a laissé place au pôle culturel Marcel Rivière et à sa médiathèque, ouverte en mars 2025."},
     {t:"Le rond-point de l'Europe",x:370740,y:6632860,z:5,a:"Un simple carrefour devant la mairie.",b:"Un giratoire, d'abord provisoire en 2023, inauguré le 28 juin 2025."},
     {t:"La nouvelle mairie",x:370620,y:6632800,z:4.5,a:"Le centre culturel Marcel Rivière, ouvert en 1993.",b:"La mairie s'y est installée après l'incendie. Chantier lancé en janvier 2023, inauguration en juin 2025."},
     {t:"Le cimetière paysager de Bel-Air",x:370150,y:6633630,z:4,a:"Un champ au bord de la route.",b:"Un cimetière paysager, agrandi et planté de 130 arbres en 2020-2021, voisin de jardins partagés ouverts en 2023."},
     {t:"Au nord du complexe sportif",x:370350,y:6633340,z:4,a:"Un terrain vague et un dépôt derrière les courts de tennis.",b:"Un nouvel équipement et son parking, probablement la Maison de l'Enfance inaugurée en 2019."},
-    {t:"Le supermarché et ses voisins",x:370430,y:6632400,z:4,a:"Un supermarché tout neuf ; juste à l'est, un lotissement en plein chantier.",b:"Le magasin s'est agrandi, des commerces l'ont rejoint le long de la rue Nationale, et le lotissement a un quart de siècle."}
+    {t:"Le supermarché et ses voisins",x:370430,y:6632400,z:4,a:"Un supermarché, déjà là en 1985 et agrandi depuis ; juste à l'est, un lotissement en plein chantier.",b:"Le magasin s'est agrandi, des commerces l'ont rejoint le long de la rue Nationale, et le lotissement a un quart de siècle."},
+    // Lieux de la période 1985-1999 (per:'85') : la notice compare les deux missions
+    {per:'85',t:"Le quartier des Prés",x:370950,y:6632250,z:3,a:"Des prairies cloisonnées de haies au sud-est du bourg, et quelques maisons le long des chemins.",b:"Un quartier entier : rue des Prés, rue des Vignes, rue des Retailles, rue des Charmes. C'est la plus grande extension du bourg entre les deux prises de vue ; au nord-est, les dernières rues sont encore en chantier."},
+    {per:'85',t:"Le centre-bourg avant et après les travaux",x:370680,y:6632810,z:4.5,a:"Le bourg d'avant les grands travaux. En 1987, la commune rénove le centre, crée des parkings, démolit le presbytère et met la circulation en sens unique autour de l'église.",b:"La voirie est redessinée. Le centre culturel Marcel Rivière (1993) et la mairie agrandie (1996) encadrent la rue."},
+    {per:'85',t:"Le Pinier",x:370530,y:6632900,z:5,a:"Un lotissement en chantier : la rue est tracée, les premières maisons sortent de terre sur un sol encore nu.",b:"Les maisons sont habitées et les jardins ont poussé."},
+    {per:'85',t:"Le complexe sportif s'étoffe",x:370420,y:6633200,z:4.5,a:"Deux terrains de football et les salles omnisports, dont la seconde est mise en service cette année-là.",b:"Se sont ajoutés une salle de tennis de table (1990), un court de tennis couvert (1992), des salles de gymnastique et de danse et un dojo (1997), puis deux courts extérieurs (1998)."},
+    {per:'85',t:"La Moraine",x:370080,y:6632640,z:4,a:"Un champ où le chantier commence : terrassements et premières traces de voirie.",b:"Un lotissement de plusieurs dizaines de maisons autour de la rue de la Moraine."},
+    {per:'85',t:"La Croix Rouge",x:370050,y:6633100,z:4,a:"Un champ entre la rue de la Croix Rouge et la zone artisanale.",b:"Un lotissement en plein chantier en mars 1999 : voirie fraîche et premières maisons, au pied des bâtiments d'Artipôle."},
+    {per:'85',t:"Le Bois Imbert sort de terre",x:368900,y:6631480,z:3,a:"Rien que des champs et des haies : la commune n'achète ces 24 hectares qu'en 1987.",b:"Une zone industrielle, avec ses ateliers et une casse automobile autorisée en 1988, dont les véhicules s'alignent par centaines."},
+    {per:'85',t:"Rue Nationale, côté sud",x:370470,y:6632380,z:4.5,a:"Le bâtiment du supermarché est déjà là, plus petit ; derrière, des champs descendent jusqu'au ruisseau.",b:"Le magasin a été agrandi et, à l'est, un lotissement est en chantier."},
+    {per:'85',t:"Un étang neuf à l'ouest",x:369310,y:6632200,z:3.5,a:"Des prairies le long du ruisseau.",b:"Un plan d'eau d'environ un hectare et demi a été creusé, avec un ensemble de bâtiments à son pied."}
   ];
   var reperes=L.layerGroup().addTo(map),marques=[],boutons=[],courant=-1;
   function etroit(){return window.innerWidth<700;}
   if(etroit())el('lieux').open=false;
+  function choisir(v){var f=el('fond');if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}}
   function ouvrir(i,direct){
     if(etape>=0)quitter(true);
-    var l=LIEUX[i];fermer(true);courant=i;
+    var l=LIEUX[i],p85=l.per==='85';fermer(true);courant=i;
+    annee(p85?'1985':'1999');el('n-dt1').textContent=p85?'1985':'1999';el('n-dt2').textContent=p85?'1999':"Aujourd'hui";
+    if(fond&&p85!==(el('fond').value==='autre'))choisir(p85?'autre':'ORTHOIMAGERY.ORTHOPHOTOS'); // la comparaison en cours suit la période du lieu
+    if(p85)el('lieux85').open=true;libelle();
     if(etroit()&&!carton.classList.contains('plie'))bouton.click(); // petit écran : on replie le cartouche pour laisser voir la carte
     el('n-num').textContent=(i+1)+'.';el('n-titre').textContent=l.t;el('n-avant').textContent=l.a;el('n-apres').textContent=l.b;
     el('notice').hidden=false;var e=marques[i].getElement();if(e)L.DomUtil.addClass(e,'actif');
@@ -344,29 +397,35 @@ body.cmp #visiter{display:block}
     if(!garder){try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}}
   }
   LIEUX.forEach(function(l,i){
-    var m=L.marker([l.y,l.x],{icon:L.divIcon({className:'repere',html:String(i+1),iconSize:[26,26]}),title:l.t,alt:'Lieu '+(i+1)+' : '+l.t}).addTo(reperes);
+    if(l.per==='85'&&!A85){marques.push(null);boutons.push(null);return;}
+    var m=L.marker([l.y,l.x],{icon:L.divIcon({className:l.per==='85'?'repere r85':'repere',html:String(i+1),iconSize:[26,26]}),title:l.t,alt:'Lieu '+(i+1)+' : '+l.t}).addTo(reperes);
     m.on('click',function(){ouvrir(i);});marques.push(m);
     var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=l.t;
-    b.addEventListener('click',function(){ouvrir(i);});li.appendChild(b);el('liste').appendChild(li);boutons.push(b);
+    b.addEventListener('click',function(){ouvrir(i);});li.appendChild(b);el(l.per==='85'?'liste85':'liste').appendChild(li);boutons.push(b);
   });
+  var N99=LIEUX.filter(function(l){return l.per!=='85';}).length,N85=LIEUX.length-N99,NL=A85?LIEUX.length:N99;
+  el('titre85').textContent=N85+' lieux transformés entre 1985 et 1999';
   el('fermer').addEventListener('click',function(){if(etape>=0)quitter();else fermer();});
-  el('prec').addEventListener('click',function(){if(etape>=0)aller(etape-1);else ouvrir((courant+LIEUX.length-1)%LIEUX.length);});
-  el('suiv').addEventListener('click',function(){if(etape>=0)aller(etape+1);else ouvrir((courant+1)%LIEUX.length);});
+  el('prec').addEventListener('click',function(){if(etape>=0)aller(etape-1);else ouvrir((courant+NL-1)%NL);});
+  el('suiv').addEventListener('click',function(){if(etape>=0)aller(etape+1);else ouvrir((courant+1)%NL);});
   document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;if(etape>=0)quitter();else if(courant>=0)fermer();});
   // Visite guidée : chaque étape règle la vue (x, y, z ou vue d'ensemble), la comparaison (c : '' 1999 seul, 'v'/'h' rideau, 'auj' aujourd'hui seul) et un texte
   var VISITE=[
-    {t:"Le 15 mars 1999",c:'',p:"Un lundi de fin d'hiver, un avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
+    {t:"Février 1985",a:'1985',x:370650,y:6632650,z:2,c:'',p:"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière. La commune compte environ 3 400 habitants. Le bourg s'arrête net au sud-est, et le Bois Imbert n'est encore que des champs."},
+    {t:"Quatorze ans plus tard",a:'1985',f:'autre',x:370900,y:6632300,z:3,c:'v',p:"À gauche 1985, à droite 1999. Au sud-est, les prairies ont laissé place à un quartier entier, de la rue des Prés à la rue des Charmes. C'est la plus grande extension du bourg sur la période."},
+    {t:"Le 15 mars 1999",c:'',p:"Un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
     {t:"Le même cadre, aujourd'hui",c:'auj',p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des usines au nord-ouest. La commune a gagné 1 500 habitants."},
     {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,c:'v',p:"À l'ouest, des champs et un verger. À partir de 2007, la commune y aménage son plus grand quartier : plus de 20 hectares et plus de 200 logements en moins de vingt ans."},
     {t:"La Girolle",x:370550,y:6633500,z:3,c:'v',p:"Au nord, même scénario quelques années plus tôt. Les grandes parcelles au-delà des Floralies sont loties avant 2009. Les haies du bocage dessinent encore les limites du quartier."},
     {t:"La route contourne le bourg",x:369740,y:6632170,z:3.5,c:'h',p:"En 1999, la route de La Roche-sur-Yon entre tout droit dans le bourg. Une déviation la relie depuis à Dompierre et à La Chaize par l'ouest et le sud : trois giratoires et une nouvelle limite pour la ville."},
     {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,c:'v',p:"La zone artisanale de 1976 a débordé vers le nord. Les halles de l'Union des Artisans du Bois, agrandies depuis 2018, couvrent à elles seules plusieurs hectares d'anciens prés."},
     {t:"Le centre refait",x:370700,y:6632830,z:4.5,c:'v',p:"En décembre 2019, la mairie brûle. Six ans plus tard, le centre a changé de visage : un pôle culturel à sa place, une mairie neuve dans l'ancien centre culturel, un giratoire entre les deux."},
-    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,c:'v',p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les 18 lieux de la liste restent à explorer à votre rythme."}
+    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,c:'v',p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
   ];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function regler(c){ // met la comparaison dans l'état demandé sans recharger le fond s'il est déjà là
-    var f=el('fond'),v=c?'ORTHOIMAGERY.ORTHOPHOTOS':'';
+  function regler(c,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là
+    annee(a||'1999');
+    var f=el('fond'),v=c?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
     el('double').checked=false;
     if(c==='auj'){mode='fondu';el('opacite').value=0;}else if(c){mode=c;}
     if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
@@ -380,7 +439,7 @@ body.cmp #visiter{display:block}
     var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
     el('n-etape').textContent='Visite guidée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
     el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
-    var rid=e.c==='v'||e.c==='h';if(rid)pos=0.98;regler(e.c);
+    var rid=e.c==='v'||e.c==='h';if(rid)pos=0.98;regler(e.c,e.a,e.f);
     if(rid)map.once('moveend',ouvrirRideau);
     var but=e.x?null:emprise;
     if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
@@ -388,7 +447,7 @@ body.cmp #visiter{display:block}
     try{history.replaceState(null,'','#visite');}catch(x){}
   }
   function visiter(){
-    fermer(true);avant={fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
+    fermer(true);avant={an:an,fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
     if(!avant.plie)bouton.click();reperes.remove();
     var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=false;
     aller(0);
@@ -397,7 +456,7 @@ body.cmp #visiter{display:block}
     if(etape<0)return;etape=-1;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
     var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=true;
     el('prec').disabled=el('suiv').disabled=false;
-    if(avant){mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
+    if(avant){annee(avant.an);mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
       if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes.addTo(map);
       var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
     if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
@@ -405,11 +464,12 @@ body.cmp #visiter{display:block}
   el('visiter').addEventListener('click',visiter);
   el('quitter').addEventListener('click',function(){quitter();});
   el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
-  function libelle(){el('voir').textContent=fond?'Revenir à 1999 seul':'Comparer avec aujourd\'hui';}
-  el('voir').addEventListener('click',function(){var f=el('fond');f.value=fond?'':'ORTHOIMAGERY.ORTHOPHOTOS';f.dispatchEvent(new Event('change'));});
+  function p85c(){return courant>=0&&LIEUX[courant].per==='85';}
+  function libelle(){el('voir').style.display=(p85c()||document.body.classList.contains('cmp'))?'':'none';el('voir').textContent=fond?'Revenir à '+an+' seul':p85c()?'Comparer avec 1999':'Comparer avec aujourd\'hui';}
+  el('voir').addEventListener('click',function(){choisir(fond?'':p85c()?'autre':'ORTHOIMAGERY.ORTHOPHOTOS');});
   el('fond').addEventListener('change',libelle);
   var h=/^#lieu-(\d+)$/.exec(location.hash);
-  if(h&&LIEUX[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter();
+  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter();
 })();
 </script>
 </body>
