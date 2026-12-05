@@ -113,6 +113,20 @@ body.dh #tag1{right:12px;top:12px} body.dh #tag2{right:12px;top:calc(50% + 15px)
 #voir{display:none;margin-right:auto;border-color:var(--repere)!important}
 body.cmp #voir{display:inline-block}
 #fermer{position:absolute;top:8px;right:8px;width:26px;height:26px;padding:0!important;font-size:16px!important}
+/* Emprise bâtie de 1999 (tracé vectoriel) et visite guidée */
+.leaflet-overlay-pane svg{pointer-events:none}
+#comparer label.case+label.case{margin-top:3px}
+#visiter{display:none;width:100%;margin:9px 0 0;padding:9px 10px;border:0;border-radius:2px;background:var(--repere);color:#fff;font:600 14px/1.2 var(--texte);cursor:pointer;text-align:left}
+#visiter:hover{filter:brightness(1.1)}#visiter:focus-visible{outline:2px solid var(--encre);outline-offset:2px}
+body.cmp #visiter{display:block}
+#cartouche.plie #visiter{display:none}
+#n-etape{margin:0 30px 3px 0;font:600 12px/1.4 var(--titre);letter-spacing:.08em;text-transform:uppercase;color:var(--repere)}
+#n-texte{margin:0;font-size:14px;line-height:1.45;color:var(--encre)}
+#notice [hidden]{display:none!important}
+#notice h2 span:empty{display:none}
+#quitter{margin-right:auto}
+#notice button:disabled{opacity:.35;cursor:default}
+#notice.visite #suiv{background:var(--repere);border-color:var(--repere);color:#fff;font-weight:600;padding:7px 14px}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -146,6 +160,7 @@ body.cmp #voir{display:inline-block}
       <button type="button" data-m="fondu" aria-pressed="false" title="Les photos de 1999 en transparence sur le fond actuel">Transparence</button>
     </div>
     <div id="reglages" hidden>
+      <label class="case"><input type="checkbox" id="contour" checked> Contour du bâti de 1999</label>
       <label id="bloc-double" class="case"><input type="checkbox" id="double"> Même territoire des deux côtés</label>
       <div id="bloc-opacite" hidden>
         <label for="opacite">Opacité des photos de 1999</label>
@@ -153,6 +168,7 @@ body.cmp #voir{display:inline-block}
       </div>
     </div>
   </div>
+  <button id="visiter" type="button">▶ Visite guidée : 25 ans en 8 étapes</button>
   <details id="lieux" open>
     <summary>18 lieux qui ont changé depuis 1999</summary>
     <label class="case"><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label>
@@ -166,15 +182,19 @@ body.cmp #voir{display:inline-block}
 <aside id="notice" aria-live="polite" hidden>
   <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
   <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
-  <dl><dt>1999</dt><dd id="n-avant"></dd><dt>Aujourd'hui</dt><dd id="n-apres"></dd></dl>
+  <p id="n-etape" hidden></p>
+  <p id="n-texte" hidden></p>
+  <dl id="n-dl"><dt>1999</dt><dd id="n-avant"></dd><dt>Aujourd'hui</dt><dd id="n-apres"></dd></dl>
   <div class="actions">
     <button id="voir" type="button">Comparer avec aujourd'hui</button>
+    <button id="quitter" type="button" hidden>Quitter la visite</button>
     <button id="prec" type="button" title="Lieu précédent" aria-label="Lieu précédent">←</button>
     <button id="suiv" type="button" title="Lieu suivant" aria-label="Lieu suivant">→</button>
   </div>
 </aside>
 <script src="leaflet.js"></script>
 <script src="tiles.js"></script>
+<script src="emprise1999.js"></script>
 <script>
 (function(){
   var X0=367600, Y1=6634700, RES=0.085, NZ=6, TS=2048, R0=RES*Math.pow(2,NZ);
@@ -252,12 +272,21 @@ body.cmp #voir{display:inline-block}
     Array.prototype.forEach.call(el('modes').children,function(b){b.setAttribute('aria-pressed',String(!!fond&&b.getAttribute('data-m')===mode));});
     rideau.hidden=!actif; el('reglages').hidden=!fond; el('bloc-opacite').hidden=mode!=='fondu'; el('bloc-double').hidden=mode==='fondu';
     photo.setOpacity(fond&&mode==='fondu'?el('opacite').value/100:1);
+    tracer();
     if(!actif){volet.style.clipPath='';return;}
     var x1=o.x+(mode==='v'?t.x*pos:t.x),y1=o.y+(mode==='h'?t.y*pos:t.y);
     volet.style.clipPath='polygon('+o.x+'px '+o.y+'px,'+x1+'px '+o.y+'px,'+x1+'px '+y1+'px,'+o.x+'px '+y1+'px)';
     rideau.className=mode; rideau.style.left=mode==='v'?(pos*100)+'%':''; rideau.style.top=mode==='h'?(pos*100)+'%':'';
     rideau.setAttribute('aria-valuenow',Math.round(pos*100)); rideau.setAttribute('aria-orientation',mode==='v'?'horizontal':'vertical');
   }
+  // Emprise bâtie de 1999 : un trait rouge sur liseré clair, montré dès qu'on compare (sur les deux cartes en vue double)
+  var emprises=[];
+  function contour1999(){var g=L.layerGroup(),pts=(window.EMPRISE1999||[]).map(function(pl){return pl.map(function(r){return r.map(function(c){return [c[1],c[0]];});});});
+    L.polygon(pts,{interactive:false,fill:false,color:'#fff',weight:5,opacity:.75,lineJoin:'round'}).addTo(g);
+    L.polygon(pts,{interactive:false,fill:false,color:'#e8321a',weight:2.5,opacity:1,lineJoin:'round'}).addTo(g);return g;}
+  function tracer(){var voir=!!fond&&el('contour').checked;
+    [map,map2].forEach(function(m,i){if(!m)return;if(!emprises[i])emprises[i]=contour1999();
+      if(voir&&(i===0||double())){if(!m.hasLayer(emprises[i]))emprises[i].addTo(m);}else emprises[i].remove();});}
   function placer(p){pos=Math.min(0.98,Math.max(0.02,p));appliquer();}
   map.on('move zoom zoomend resize viewreset',appliquer);
   rideau.addEventListener('pointerdown',function(ev){rideau.setPointerCapture(ev.pointerId);ev.preventDefault();rideau.focus();});
@@ -274,6 +303,7 @@ body.cmp #voir{display:inline-block}
     if(fond)appliquer();else{var f=el('fond');f.value='ORTHOIMAGERY.ORTHOPHOTOS';f.dispatchEvent(new Event('change'));}});});
   el('opacite').addEventListener('input',appliquer);
   el('double').addEventListener('change',appliquer);
+  el('contour').addEventListener('change',appliquer);
   // Lieux qui ont changé entre 1999 et aujourd'hui (coordonnées Lambert-93, z = niveau de zoom à l'ouverture)
   var LIEUX=[
     {t:"Artipôle, l'extension nord",x:369600,y:6633600,z:3,a:"Des champs et des haies au nord de la zone artisanale de la route de Dompierre, créée en 1976.",b:"De grands bâtiments industriels, dont ceux de l'Union des Artisans du Bois, agrandie par étapes depuis 2018."},
@@ -299,6 +329,7 @@ body.cmp #voir{display:inline-block}
   function etroit(){return window.innerWidth<700;}
   if(etroit())el('lieux').open=false;
   function ouvrir(i,direct){
+    if(etape>=0)quitter(true);
     var l=LIEUX[i];fermer(true);courant=i;
     if(etroit()&&!carton.classList.contains('plie'))bouton.click(); // petit écran : on replie le cartouche pour laisser voir la carte
     el('n-num').textContent=(i+1)+'.';el('n-titre').textContent=l.t;el('n-avant').textContent=l.a;el('n-apres').textContent=l.b;
@@ -318,16 +349,67 @@ body.cmp #voir{display:inline-block}
     var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=l.t;
     b.addEventListener('click',function(){ouvrir(i);});li.appendChild(b);el('liste').appendChild(li);boutons.push(b);
   });
-  el('fermer').addEventListener('click',function(){fermer();});
-  el('prec').addEventListener('click',function(){ouvrir((courant+LIEUX.length-1)%LIEUX.length);});
-  el('suiv').addEventListener('click',function(){ouvrir((courant+1)%LIEUX.length);});
-  document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&courant>=0)fermer();});
+  el('fermer').addEventListener('click',function(){if(etape>=0)quitter();else fermer();});
+  el('prec').addEventListener('click',function(){if(etape>=0)aller(etape-1);else ouvrir((courant+LIEUX.length-1)%LIEUX.length);});
+  el('suiv').addEventListener('click',function(){if(etape>=0)aller(etape+1);else ouvrir((courant+1)%LIEUX.length);});
+  document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;if(etape>=0)quitter();else if(courant>=0)fermer();});
+  // Visite guidée : chaque étape règle la vue (x, y, z ou vue d'ensemble), la comparaison (c : '' 1999 seul, 'v'/'h' rideau, 'auj' aujourd'hui seul) et un texte
+  var VISITE=[
+    {t:"Le 15 mars 1999",c:'',p:"Un lundi de fin d'hiver, un avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
+    {t:"Le même cadre, aujourd'hui",c:'auj',p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des usines au nord-ouest. La commune a gagné 1 500 habitants."},
+    {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,c:'v',p:"À l'ouest, des champs et un verger. À partir de 2007, la commune y aménage son plus grand quartier : plus de 20 hectares et plus de 200 logements en moins de vingt ans."},
+    {t:"La Girolle",x:370550,y:6633500,z:3,c:'v',p:"Au nord, même scénario quelques années plus tôt. Les grandes parcelles au-delà des Floralies sont loties avant 2009. Les haies du bocage dessinent encore les limites du quartier."},
+    {t:"La route contourne le bourg",x:369740,y:6632170,z:3.5,c:'h',p:"En 1999, la route de La Roche-sur-Yon entre tout droit dans le bourg. Une déviation la relie depuis à Dompierre et à La Chaize par l'ouest et le sud : trois giratoires et une nouvelle limite pour la ville."},
+    {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,c:'v',p:"La zone artisanale de 1976 a débordé vers le nord. Les halles de l'Union des Artisans du Bois, agrandies depuis 2018, couvrent à elles seules plusieurs hectares d'anciens prés."},
+    {t:"Le centre refait",x:370700,y:6632830,z:4.5,c:'v',p:"En décembre 2019, la mairie brûle. Six ans plus tard, le centre a changé de visage : un pôle culturel à sa place, une mairie neuve dans l'ancien centre culturel, un giratoire entre les deux."},
+    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,c:'v',p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les 18 lieux de la liste restent à explorer à votre rythme."}
+  ];
+  var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function regler(c){ // met la comparaison dans l'état demandé sans recharger le fond s'il est déjà là
+    var f=el('fond'),v=c?'ORTHOIMAGERY.ORTHOPHOTOS':'';
+    el('double').checked=false;
+    if(c==='auj'){mode='fondu';el('opacite').value=0;}else if(c){mode=c;}
+    if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
+  }
+  function ouvrirRideau(){ // le rideau part du bord (tout 1999) et s'ouvre jusqu'au milieu
+    cancelAnimationFrame(anim);if(calme){placer(0.5);return;}
+    var t0=null;(function pas(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/1600);k=1-Math.pow(1-k,3);placer(0.98-0.48*k);if(k<1&&etape>=0)anim=requestAnimationFrame(pas);})(performance.now());
+  }
+  function aller(i){
+    if(i<0||i>=VISITE.length)return;
+    var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
+    el('n-etape').textContent='Visite guidée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
+    el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
+    var rid=e.c==='v'||e.c==='h';if(rid)pos=0.98;regler(e.c);
+    if(rid)map.once('moveend',ouvrirRideau);
+    var but=e.x?null:emprise;
+    if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
+    else if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});
+    try{history.replaceState(null,'','#visite');}catch(x){}
+  }
+  function visiter(){
+    fermer(true);avant={fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
+    if(!avant.plie)bouton.click();reperes.remove();
+    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=false;
+    aller(0);
+  }
+  function quitter(silence){
+    if(etape<0)return;etape=-1;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
+    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=true;
+    el('prec').disabled=el('suiv').disabled=false;
+    if(avant){mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
+      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes.addTo(map);
+      var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
+    if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
+  }
+  el('visiter').addEventListener('click',visiter);
+  el('quitter').addEventListener('click',function(){quitter();});
   el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
   function libelle(){el('voir').textContent=fond?'Revenir à 1999 seul':'Comparer avec aujourd\'hui';}
   el('voir').addEventListener('click',function(){var f=el('fond');f.value=fond?'':'ORTHOIMAGERY.ORTHOPHOTOS';f.dispatchEvent(new Event('change'));});
   el('fond').addEventListener('change',libelle);
   var h=/^#lieu-(\d+)$/.exec(location.hash);
-  if(h&&LIEUX[h[1]-1])ouvrir(h[1]-1,true);
+  if(h&&LIEUX[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter();
 })();
 </script>
 </body>

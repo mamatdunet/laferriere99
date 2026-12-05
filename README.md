@@ -16,7 +16,8 @@ L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel
 
 ## Contenu
 
-- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique. Elle signale 18 lieux qui ont changé depuis 1999 (liste `LIEUX` dans le script), chacun avec une notice et un lien direct de la forme `#lieu-4`.
+- `index.html` : la visionneuse (Leaflet), à ouvrir dans un navigateur ou à servir telle quelle comme site statique. Elle signale 18 lieux qui ont changé depuis 1999 (liste `LIEUX` dans le script), chacun avec une notice et un lien direct de la forme `#lieu-4`. Une visite guidée en 8 étapes (liste `VISITE`, lien direct `#visite`) enchaîne les vues et ouvre le rideau de comparaison.
+- `emprise1999.js` : le contour du bâti de 1999, tracé en rouge dès qu'on compare avec aujourd'hui. Il enveloppe les bâtiments construits avant 1999 d'après la Base de données nationale des bâtiments (BDNB), avec une correction manuelle sur les zones d'activités, où les bâtiments actuels ne permettent pas de retrouver ceux de l'époque.
 - `tiles/{z}/{x}/{y}` : pyramide de tuiles de 2048 px, du niveau 0 (vue d'ensemble) au niveau 6 (pleine résolution). Tuiles pleines en JPEG, tuiles de bord en WebP avec transparence.
 - `tiles.js` : index des tuiles existantes.
 - `DEMARCHE.md` et `docs/` : le récit de la fabrication et ses figures.
