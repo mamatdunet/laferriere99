@@ -132,6 +132,16 @@ body.cmp #visiter{display:block}
 #quitter{margin-right:auto}
 #notice button:disabled{opacity:.35;cursor:default}
 #notice.visite #suiv{background:var(--repere);border-color:var(--repere);color:#fff;font-weight:600;padding:7px 14px}
+/* Visite commentée : fondu entre les époques, lent zoom, voix et barre d'avancement */
+#notice.visite{width:min(540px,calc(100% - 24px))}
+#notice.visite #n-texte{font-size:15px}
+body.docu .leaflet-photo-pane .leaflet-layer,body.docu .leaflet-overlay-pane{transition:opacity 3s ease-in-out}
+#avance{position:absolute;left:0;right:0;top:-5px;height:5px;overflow:hidden}
+#avance i{display:block;width:0;height:100%;background:rgba(255,255,255,.6)}
+#jouer{min-width:86px;font-weight:600!important}
+#son[aria-pressed=false]{color:var(--encre-douce);text-decoration:line-through}
+#epoque{display:none;position:absolute;z-index:900;top:14px;right:16px;padding:3px 12px 4px;border-radius:2px;background:rgba(20,22,26,.72);color:#fff;font:600 30px/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;transition:opacity .9s}
+body.docu #epoque{display:block}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -139,6 +149,7 @@ body.cmp #visiter{display:block}
 <body>
 <div id="carte" tabindex="0" aria-label="Orthophotographie de La Ferrière en 1999"></div>
 <div id="carte2" tabindex="0" aria-label="Le même territoire, pour comparer"></div>
+<span id="epoque" aria-hidden="true"></span>
 <span id="tag1" class="tag">1999</span><span id="tag2" class="tag">Aujourd'hui</span>
 <section id="cartouche">
   <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
@@ -178,7 +189,7 @@ body.cmp #visiter{display:block}
       </div>
     </div>
   </div>
-  <button id="visiter" type="button">▶ Visite guidée : 40 ans en 10 étapes</button>
+  <button id="visiter" type="button">▶ Visite commentée : 40 ans en 10 étapes</button>
   <div id="bloc-montrer"><label><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label></div>
   <details id="lieux" open>
     <summary>18 lieux qui ont changé depuis 1999</summary>
@@ -194,6 +205,7 @@ body.cmp #visiter{display:block}
   <span class="etq avant" id="etq1">1999</span><span class="etq apres" id="etq2">Aujourd'hui</span>
 </div>
 <aside id="notice" aria-live="polite" hidden>
+  <div id="avance" hidden><i></i></div>
   <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
   <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
   <p id="n-etape" hidden></p>
@@ -202,6 +214,8 @@ body.cmp #visiter{display:block}
   <div class="actions">
     <button id="voir" type="button">Comparer avec aujourd'hui</button>
     <button id="quitter" type="button" hidden>Quitter la visite</button>
+    <button id="jouer" type="button" hidden>Pause</button>
+    <button id="son" type="button" aria-pressed="true" title="Activer ou couper la voix" hidden>Voix</button>
     <button id="prec" type="button" title="Lieu précédent" aria-label="Lieu précédent">←</button>
     <button id="suiv" type="button" title="Lieu suivant" aria-label="Lieu suivant">→</button>
   </div>
@@ -406,62 +420,113 @@ body.cmp #visiter{display:block}
   var N99=LIEUX.filter(function(l){return l.per!=='85';}).length,N85=LIEUX.length-N99,NL=A85?LIEUX.length:N99;
   el('titre85').textContent=N85+' lieux transformés entre 1985 et 1999';
   el('fermer').addEventListener('click',function(){if(etape>=0)quitter();else fermer();});
-  el('prec').addEventListener('click',function(){if(etape>=0)aller(etape-1);else ouvrir((courant+NL-1)%NL);});
-  el('suiv').addEventListener('click',function(){if(etape>=0)aller(etape+1);else ouvrir((courant+1)%NL);});
+  el('prec').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape-1);}else ouvrir((courant+NL-1)%NL);});
+  el('suiv').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape+1);}else ouvrir((courant+1)%NL);});
   document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;if(etape>=0)quitter();else if(courant>=0)fermer();});
-  // Visite guidée : chaque étape règle la vue (x, y, z ou vue d'ensemble), la comparaison (c : '' 1999 seul, 'v'/'h' rideau, 'auj' aujourd'hui seul) et un texte
+  // Visite commentée, à la manière d'un documentaire. Chaque étape donne la vue (x, y, z ou vue d'ensemble), l'année de départ (a),
+  // le texte dit et affiché (p ; v = variante pour la voix quand l'écrit se lit mal à voix haute) et, s'il y a un avant/après,
+  // le moment du fondu (k, fraction du commentaire) vers l'image de comparaison (f : 'autre' = l'autre mission, sinon aujourd'hui).
+  // La voix vient de audio/visite-01.mp3 … (voir fabrication/voix.py) ; sans ces fichiers, la synthèse vocale du navigateur prend le relais.
   var VISITE=[
-    {t:"Février 1985",a:'1985',x:370650,y:6632650,z:2,c:'',p:"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière. La commune compte environ 3 400 habitants. Le bourg s'arrête net au sud-est, et le Bois Imbert n'est encore que des champs."},
-    {t:"Quatorze ans plus tard",a:'1985',f:'autre',x:370900,y:6632300,z:3,c:'v',p:"À gauche 1985, à droite 1999. Au sud-est, les prairies ont laissé place à un quartier entier, de la rue des Prés à la rue des Charmes. C'est la plus grande extension du bourg sur la période."},
-    {t:"Le 15 mars 1999",c:'',p:"Un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
-    {t:"Le même cadre, aujourd'hui",c:'auj',p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des usines au nord-ouest. La commune a gagné 1 500 habitants."},
-    {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,c:'v',p:"À l'ouest, des champs et un verger. À partir de 2007, la commune y aménage son plus grand quartier : plus de 20 hectares et plus de 200 logements en moins de vingt ans."},
-    {t:"La Girolle",x:370550,y:6633500,z:3,c:'v',p:"Au nord, même scénario quelques années plus tôt. Les grandes parcelles au-delà des Floralies sont loties avant 2009. Les haies du bocage dessinent encore les limites du quartier."},
-    {t:"La route contourne le bourg",x:369740,y:6632170,z:3.5,c:'h',p:"En 1999, la route de La Roche-sur-Yon entre tout droit dans le bourg. Une déviation la relie depuis à Dompierre et à La Chaize par l'ouest et le sud : trois giratoires et une nouvelle limite pour la ville."},
-    {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,c:'v',p:"La zone artisanale de 1976 a débordé vers le nord. Les halles de l'Union des Artisans du Bois, agrandies depuis 2018, couvrent à elles seules plusieurs hectares d'anciens prés."},
-    {t:"Le centre refait",x:370700,y:6632830,z:4.5,c:'v',p:"En décembre 2019, la mairie brûle. Six ans plus tard, le centre a changé de visage : un pôle culturel à sa place, une mairie neuve dans l'ancien centre culturel, un giratoire entre les deux."},
-    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,c:'v',p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
+    {t:"Février 1985",a:'1985',x:370650,y:6632650,z:2,p:"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière. La commune compte environ 3 400 habitants. Le bourg s'arrête net au sud-est, et le Bois Imbert n'est encore que des champs."},
+    {t:"Quatorze ans plus tard",a:'1985',f:'autre',x:370900,y:6632300,z:3,k:.3,p:"Au sud-est du bourg, en 1985 : des prairies cloisonnées de haies. Quatorze ans plus tard, elles ont laissé place à un quartier entier, de la rue des Prés à la rue des Charmes. C'est la plus grande extension du bourg sur la période."},
+    {t:"Le 15 mars 1999",p:"Un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons.",v:"Un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière, au quatre-millième. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
+    {t:"Le même cadre, aujourd'hui",k:.08,p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des usines au nord-ouest. La commune a gagné 1 500 habitants."},
+    {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,k:.24,p:"À l'ouest, des champs et un verger. À partir de 2007, la commune y aménage son plus grand quartier : plus de 20 hectares et plus de 200 logements en moins de vingt ans."},
+    {t:"La Girolle",x:370550,y:6633500,z:3,k:.3,p:"Au nord, même scénario quelques années plus tôt. Les grandes parcelles au-delà des Floralies sont loties avant 2009. Les haies du bocage dessinent encore les limites du quartier."},
+    {t:"La route contourne le bourg",x:369740,y:6632170,z:3.5,k:.34,p:"En 1999, la route de La Roche-sur-Yon entre tout droit dans le bourg. Une déviation la relie depuis à Dompierre et à La Chaize par l'ouest et le sud : trois giratoires et une nouvelle limite pour la ville."},
+    {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,k:.26,p:"La zone artisanale de 1976 a débordé vers le nord. Les halles de l'Union des Artisans du Bois, agrandies depuis 2018, couvrent à elles seules plusieurs hectares d'anciens prés."},
+    {t:"Le centre refait",x:370700,y:6632830,z:4.5,k:.24,p:"En décembre 2019, la mairie brûle. Six ans plus tard, le centre a changé de visage : un pôle culturel à sa place, une mairie neuve dans l'ancien centre culturel, un giratoire entre les deux."},
+    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,k:.2,p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
   ];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function regler(c,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là
+  var joue=false,son=true,audio=null,sansFichier=false,voix='',dit=null,ditFini=false,T=0,D=1,der=0,repos=0,bascule=false,ech=1,ech0=1,ech1=1;
+  var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+  function regler(cmp,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là ; la photo ancienne repart opaque
     annee(a||'1999');
-    var f=el('fond'),v=c?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
-    el('double').checked=false;
-    if(c==='auj'){mode='fondu';el('opacite').value=0;}else if(c){mode=c;}
+    var f=el('fond'),v=cmp?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
+    el('double').checked=false;mode='fondu';el('opacite').value=100;
     if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
   }
-  function ouvrirRideau(){ // le rideau part du bord (tout 1999) et s'ouvre jusqu'au milieu
-    cancelAnimationFrame(anim);if(calme){placer(0.5);return;}
-    var t0=null;(function pas(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/1600);k=1-Math.pow(1-k,3);placer(0.98-0.48*k);if(k<1&&etape>=0)anim=requestAnimationFrame(pas);})(performance.now());
+  function epoque(e,apres){el('epoque').textContent=!apres?(e.a||'1999'):e.f==='autre'?(e.a==='1985'?'1999':'1985'):"Aujourd'hui";}
+  function fondre(e){ // le fondu lui-même est une transition CSS : la photo ancienne s'efface, le contour du bâti apparaît
+    bascule=true;el('opacite').value=0;photo.setOpacity(0);map.getPane('overlayPane').style.opacity=1;epoque(e,true);
+  }
+  function taire(){if(audio){audio.onerror=null;audio.pause();}if(synth)synth.cancel();dit=null;}
+  function parler(i){ // un fichier son s'il existe, sinon la voix du navigateur, sinon rien (le texte reste à l'écran et l'étape dure le temps de le lire)
+    var e=VISITE[i];voix='';
+    if(!son)return;
+    if(!sansFichier){
+      voix='f';if(!audio)audio=new Audio();
+      audio.onerror=function(){sansFichier=true;if(etape===i&&joue)parler(i);};
+      audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';
+      var pr=audio.play();if(pr&&pr.catch)pr.catch(function(x){if(x&&x.name==='NotAllowedError'&&etape===i)jouer(false);});
+      return;
+    }
+    if(!synth)return;
+    voix='s';ditFini=false;
+    var u=new SpeechSynthesisUtterance(e.v||e.p),fr=synth.getVoices().filter(function(w){return /^fr/i.test(w.lang);});
+    if(synth.getVoices().length&&!fr.length){voix='';return;} // pas de voix française sur cet appareil : mieux vaut le silence
+    u.lang='fr-FR';u.rate=.95;if(fr.length)u.voice=fr.filter(function(w){return /^fr.FR/i.test(w.lang);})[0]||fr[0];
+    u.onend=u.onerror=function(){if(dit!==u)return;if(T<D*.4)voix='';else ditFini=true;}; // une voix qui s'arrête aussitôt n'a rien dit : l'étape garde sa durée de lecture
+    dit=u;synth.cancel();synth.speak(u);
+  }
+  function pas(t){ // horloge de l'étape : celle du fichier son quand il y en a un, sinon la nôtre
+    if(etape<0||!joue)return;
+    var dt=Math.min(.25,(t-der)/1000),e=VISITE[etape];der=t;
+    if(voix==='f'){if(isFinite(audio.duration)&&audio.duration>0)D=audio.duration;T=audio.currentTime;}else T+=dt;
+    var r=Math.min(1,T/D),fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D;
+    el('avance').firstChild.style.width=(r*100)+'%';
+    if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*r;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
+    if(e.k!==undefined&&!bascule&&(r>=e.k||fin))fondre(e);
+    if(fin){repos+=dt;
+      if(repos>(e.k!==undefined&&T<D*.8?5:1.8)){ // la voix a fini : un temps de silence sur l'image, puis l'étape suivante
+        if(etape<VISITE.length-1){aller(etape+1);return;}
+        joue=false;boutons2();return;}}
+    anim=requestAnimationFrame(pas);
+  }
+  function boutons2(){el('jouer').textContent=joue?'Pause':'▶ Lecture';el('son').setAttribute('aria-pressed',String(son));}
+  function jouer(oui){
+    if(etape<0||oui===joue)return;joue=oui;boutons2();cancelAnimationFrame(anim);
+    if(!joue){if(voix==='f')audio.pause();else if(synth)synth.cancel();return;}
+    var fini=voix==='f'?audio.ended:voix==='s'||T>=D||(son&&!voix);
+    if(fini||T===0){aller(etape);return;} // voix du navigateur ou étape terminée : on reprend l'étape à son début
+    if(voix==='f'){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}
+    der=performance.now();anim=requestAnimationFrame(pas);
   }
   function aller(i){
     if(i<0||i>=VISITE.length)return;
-    var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
-    el('n-etape').textContent='Visite guidée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
+    var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();taire();
+    el('n-etape').textContent='Visite commentée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
     el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
-    var rid=e.c==='v'||e.c==='h';if(rid)pos=0.98;regler(e.c,e.a,e.f);
-    if(rid)map.once('moveend',ouvrirRideau);
+    regler(e.k!==undefined,e.a,e.f);map.getPane('overlayPane').style.opacity=e.k!==undefined?0:'';epoque(e,false);
+    bascule=false;T=0;repos=0;D=Math.max(9,(e.v||e.p).length/14);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
     var but=e.x?null:emprise;
     if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
     else if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});
     try{history.replaceState(null,'','#visite');}catch(x){}
+    boutons2();
+    if(joue){parler(i);der=performance.now();anim=requestAnimationFrame(pas);}
   }
-  function visiter(){
+  function visiter(lecture){ // lecture : lancée par un clic, la voix peut partir ; par le lien #visite, on attend que le visiteur appuie sur Lecture
     fermer(true);avant={an:an,fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
-    if(!avant.plie)bouton.click();reperes.remove();
-    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=false;
-    aller(0);
+    if(!avant.plie)bouton.click();reperes.remove();document.body.classList.add('docu');
+    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=el('jouer').hidden=el('son').hidden=el('avance').hidden=false;
+    joue=!!lecture;aller(0);
   }
   function quitter(silence){
-    if(etape<0)return;etape=-1;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
-    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=true;
+    if(etape<0)return;etape=-1;joue=false;cancelAnimationFrame(anim);map.stop();taire();
+    document.body.classList.remove('docu');map.getPane('overlayPane').style.opacity='';map.getPane('mapPane').style.scale='';ech=1;
+    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=el('jouer').hidden=el('son').hidden=el('avance').hidden=true;
     el('prec').disabled=el('suiv').disabled=false;
     if(avant){annee(avant.an);mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
       if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes.addTo(map);
       var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
     if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
   }
-  el('visiter').addEventListener('click',visiter);
+  el('jouer').addEventListener('click',function(){jouer(!joue);});
+  el('son').addEventListener('click',function(){son=!son;boutons2();if(joue)aller(etape);});
+  el('visiter').addEventListener('click',function(){visiter(true);});
   el('quitter').addEventListener('click',function(){quitter();});
   el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
   function p85c(){return courant>=0&&LIEUX[courant].per==='85';}
@@ -469,7 +534,7 @@ body.cmp #visiter{display:block}
   el('voir').addEventListener('click',function(){choisir(fond?'':p85c()?'autre':'ORTHOIMAGERY.ORTHOPHOTOS');});
   el('fond').addEventListener('change',libelle);
   var h=/^#lieu-(\d+)$/.exec(location.hash);
-  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter();
+  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter(false);
 })();
 </script>
 </body>
