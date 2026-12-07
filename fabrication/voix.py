@@ -30,7 +30,9 @@ def textes():
     for ligne in bloc.splitlines()[1:]:
         p, v = champ("p", ligne), champ("v", ligne)
         if p:
-            sortie.append(json.loads('"%s"' % (v or p).group(1)))
+            texte = json.loads('"%s"' % (v or p).group(1))
+            # « 3 948 » se lit mal à voix haute : on recolle les milliers
+            sortie.append(re.sub(r'(\d) (?=\d{3}(?!\d))', r'\1', texte))
     return sortie
 
 

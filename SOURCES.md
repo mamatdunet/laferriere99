@@ -1,0 +1,29 @@
+# Sources des textes de la visite commentée
+
+Relevé du 7 décembre 2026. Ce qui vient de l'observation des photographies (un verger, trois giratoires, un lotissement en chantier) n'a pas d'autre source que les images elles-mêmes.
+
+## Documents
+
+- **« 1900-2000, un siècle à La Ferrière »**, brochure rédigée par l'association La Ferrière Patrimoine, en ligne sur le site de la commune : https://www.laferriere-vendee.fr/medias/2017/03/1900-2000_UnsiecleaLaFerriere.compressed.pdf
+  Premier lotissement des Floralies (1973), zone artisanale de la route de Dompierre et Vendée Sani-Therm (1976), coopératives de 1980-1981, achat de 24 hectares au Bois Imbert (1987), sens unique autour de l'église et démolition du presbytère (1987), centre culturel (1993), agrandissement de la mairie (1996), maires du siècle (Marcel Rivière, 1970-1994), Tour de France du 4 juillet 1999.
+- **Diagnostic de territoire**, réunion publique du 13 juin 2019 pour la révision du PLU (La Roche-sur-Yon Agglomération), publié par La Ferrière Patrimoine dans ses ressources : https://laferrierepatrimoine85.fr/ressources-2/
+  Bourg en étoile le long de la route napoléonienne (RD 160), 355 km de haies, cap des 5 000 habitants en 2013, hausse de 41,5 % des logements entre 1975 et 1982, 2 035 maisons pour 69 appartements et 79,5 % de propriétaires (recensement de 2014).
+- **Rapport de présentation du PLU, partie 2** (commune de La Ferrière, 2020) : https://www.laferriere-vendee.fr/medias/2020/09/1_Rapport-de-presentation-PLU_partie-2.pdf
+  Le Caillou Blanc (plus de 20 hectares, 120 logements en 2007, 52 en 2012), la Girolle et le Pré de la Motte, l'Audouardière rattachée au bourg par le hameau des Chanterelles, la ZAC du Plessis (depuis 2010, près de 20 hectares, fouilles de l'Inrap), Artipôle et le Bois Imbert.
+- **Insee**, populations municipales : 2 393 habitants en 1975, 3 361 en 1982, 3 765 en 1990, 3 948 en 1999, 5 454 en 2023. La brochure de l'association donne des chiffres un peu plus élevés (population totale) ; la visite retient ceux de l'Insee.
+- **La Ferrière Patrimoine, revue n° 36 (2024), « Le Plessis, 70 ans de formations »** : étang du Plessis-Bergeret acquis par le Département en décembre 2005.
+- **Vivre ensemble, le mag'**, novembre 2020 (commune de La Ferrière), tribune d'un groupe d'élus citant la Direction départementale des routes : près de 10 000 véhicules par jour sur la RD 160, études de déviation lancées en 2004, contournement nord approuvé par le conseil municipal en 2012 et resté sans suite à cette date.
+
+## Presse
+
+- Ouest-France, décembre 2019 : incendie de la mairie dans la nuit du 6 décembre 2019. https://www.ouest-france.fr/pays-de-la-loire/la-ferriere-85280/la-ferriere-incendie-la-mairie-aucune-victime-n-est-deplorer-6641573
+- TV Vendée, juillet 2025 : inauguration de la nouvelle mairie le 28 juin 2025, incendie qualifié de criminel. https://tvvendee.fr/actu/la-ferriere-cinq-ans-apres-lincendie-la-commune-inaugure-sa-nouvelle-mairie/
+- Biblioscope n° 43 (Département de la Vendée) : ouverture de la médiathèque du pôle Marcel Rivière le 1er mars 2025.
+- Ina, « Coopérative artisanale de La Ferrière », et Ouest-France, juin 2025 : histoire des coopératives, premier Artipôle en 2001, Union des Artisans du Bois (440 adhérents, 21,5 millions d'euros investis de 2018 à 2025). https://fresques.ina.fr/olonne/fiche-media/Olonne00527/cooperative-artisanale-de-la-ferriere.html
+- Ouest-France, novembre 2026 : cession des 18 hectares restants de la ZAC du Plessis à Vendée Expansion. https://www.ouest-france.fr/pays-de-la-loire/la-ferriere-85280/une-vraie-opportunite-pour-la-commune-a-la-ferriere-la-zac-du-plessis-a-ete-cedee-a-vendee-expansion-c1effb56-d885-11f1-9911-9179baff22e2
+
+## À faire relire par quelqu'un du pays
+
+- Le contournement nord de la RD 160 : la dernière source lue date de 2020. À confirmer qu'il est toujours à l'étude.
+- La cession de la ZAC du Plessis et l'incendie « criminel » : lus dans des résumés d'articles, les articles eux-mêmes n'ayant pas pu être ouverts.
+- La date de mise en service de la déviation de la RD 101, que la visite ne donne pas faute de source.

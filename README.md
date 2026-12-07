@@ -24,6 +24,7 @@ L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel
 - `tiles.js` : index des tuiles existantes.
 - `tiles85/` et `tiles85.js` : la même pyramide et son index pour 1985, sur la même grille (JPEG et WebP en qualité 84).
 - `DEMARCHE.md` et `docs/` : le récit de la fabrication et ses figures.
+- `SOURCES.md` : d'où viennent les faits et les chiffres de la visite commentée.
 - `fabrication/` : les programmes.
 
 Aucune étape de construction : le dépôt se déploie comme un site statique.
