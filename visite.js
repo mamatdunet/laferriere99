@@ -2,10 +2,13 @@
 window.VISITE=[
 {"t":"Février 1985","a":"1985","x":370650,"y":6632650,"z":2,"seq":[
   {"s":"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière.","v":"Les vingt et vingt-deux février quatre-vingt-cinq, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière."},
-  {"s":"Le bourg sort de dix années de croissance rapide."},
-  {"s":"Près de 2 400 habitants en 1975, près de 3 400 au recensement de 1982, et un nombre de logements qui a bondi de plus de 40 %.","v":"Près de deux mille quatre cents habitants en soixante-quinze, près de trois mille quatre cents au recensement de quatre-vingt-deux, et un nombre de logements qui a bondi de plus de quarante pour cent.","vue":[370600,6632800,3]},
-  {"s":"Le premier lotissement, les Floralies, date de 1973.","v":"Le premier lotissement, les Floralies, date de soixante-treize.","zone":[{"c":[370700,6633150,210,130],"n":"Les Floralies, 1973"}],"vue":[370650,6633000,3]},
-  {"s":"Au sud-est, pourtant, la ville s'arrête net sur les prairies,","zone":[{"c":[370880,6632180,250,220]}],"vue":[370800,6632300,3]},
+  {"s":"Ce n'est pas une couverture ordinaire : l'avion vole bas, pour une prise de vue au 1/5000, quatre à six fois plus détaillée que les photos aériennes habituelles de l'époque.","v":"Ce n'est pas une couverture ordinaire : l'avion vole bas, pour une prise de vue au cinq-millième, quatre à six fois plus détaillée que les photos aériennes habituelles de l'époque.","im":0,"vue":[370640,6632745,5]},
+  {"s":"Au-dessus de l'église, on distingue les voitures, les clôtures, les arbres un à un.","im":0},
+  {"s":"Le même endroit, photographié aujourd'hui : l'image de 1985 soutient la comparaison.","v":"Le même endroit, photographié aujourd'hui : l'image de quatre-vingt-cinq soutient la comparaison.","im":1,"bat":2},
+  {"s":"Le bourg sort alors de dix années de croissance rapide."},
+  {"s":"Près de 2 400 habitants en 1975, près de 3 400 au recensement de 1982, et un nombre de logements qui a bondi de plus de 40 %.","v":"Près de deux mille quatre cents habitants en soixante-quinze, près de trois mille quatre cents au recensement de quatre-vingt-deux, et un nombre de logements qui a bondi de plus de quarante pour cent.","im":0,"vue":[370600,6632800,3]},
+  {"s":"Le premier lotissement, les Floralies, date de 1973.","v":"Le premier lotissement, les Floralies, date de soixante-treize.","zone":[{"c":[370700,6633150,210,130],"n":"Les Floralies, 1973"}],"vue":[370700,6633120,3]},
+  {"s":"Au sud-est, pourtant, la ville s'arrête net sur les prairies,","zone":[{"c":[370880,6632180,250,220]}],"vue":[370880,6632090,3]},
   {"s":"et le Bois Imbert n'est encore que des champs.","zone":[{"c":[368949,6631603,430,280],"n":"Le Bois Imbert"}],"vue":[368300,6631100,370300,6632300]}
 ]},
 {"t":"Quatorze ans plus tard","a":"1985","f":"autre","x":370900,"y":6632250,"z":3,"seq":[
@@ -15,15 +18,16 @@ window.VISITE=[
   {"s":"Dans le même temps, le centre a été remanié :","im":0,"vue":[370690,6632700,3.4]},
   {"s":"un sens unique autour de l'église en 1987,","v":"un sens unique autour de l'église en quatre-vingt-sept,","zone":[{"c":[370627,6632653,55,50],"n":"L'église"}]},
   {"s":"un centre culturel en 1993,","v":"un centre culturel en quatre-vingt-treize,","im":1,"bat":2,"zone":[{"c":[370614,6632772,45,45],"n":"Centre culturel, 1993"}]},
-  {"s":"la mairie agrandie en 1996.","v":"la mairie agrandie en quatre-vingt-seize.","zone":[{"c":[370766,6632832,45,45],"n":"Mairie, agrandie en 1996"}]}
+  {"s":"une nouvelle mairie en 1996.","v":"une nouvelle mairie en quatre-vingt-seize.","zone":[{"c":[370766,6632832,45,45],"n":"Nouvelle mairie, 1996"}]}
 ]},
 {"t":"Le 15 mars 1999","seq":[
-  {"s":"Le 15 mars 1999, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000.","v":"Le quinze mars quatre-vingt-dix-neuf, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière, au quatre-millième."},
+  {"s":"Le 15 mars 1999, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière au 1/4000.","v":"Le quinze mars quatre-vingt-dix-neuf, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière au quatre-millième."},
+  {"s":"À cette échelle, un centimètre sur le négatif représente 40 mètres au sol : l'avion vole à 650 mètres à peine.","v":"À cette échelle, un centimètre sur le négatif représente quarante mètres au sol : l'avion vole à six cent cinquante mètres à peine."},
   {"s":"La commune compte 3 948 habitants.","v":"La commune compte trois mille neuf cent quarante-huit habitants.","vue":[370330,6632420,3.5]},
   {"s":"Le bourg s'est formé en étoile autour de l'église, le long de l'ancienne route napoléonienne de La Roche-sur-Yon.","vue":[370700,6632780,3.5],"zone":[{"l":"D160"}]},
   {"s":"Deux zones d'activités s'étirent au bord des routes,","vue":[370900,6632900,3.5]},
   {"s":"et le bocage commence aux dernières maisons.","vue":[371150,6632650,3.5]},
-  {"s":"Moins de quatre mois plus tard, le 4 juillet, le Tour de France traversera la commune.","v":"Moins de quatre mois plus tard, le quatre juillet, le Tour de France traversera la commune.","vue":[370650,6632650,3.5],"zone":[{"l":"D160"}]}
+  {"s":"Moins de quatre mois plus tard, le 4 juillet, le Tour de France traversera la commune.","v":"Moins de quatre mois plus tard, le quatre juillet, le Tour de France traversera la commune.","vue":[370650,6632650,3.5],"zone":[{"l":"D160"}],"fig":{"src":"images/tour1999.jpg","leg":"1re étape du Tour 1999, de Montaigu à Challans. Carte : Andrei Loas, Wikimedia Commons, CC BY-SA 3.0","u":"https://commons.wikimedia.org/wiki/File:Route_of_the_1999_Tour_de_France.png"}}
 ]},
 {"t":"Le même cadre, aujourd'hui","seq":[
   {"s":"Le trait rouge reprend le contour du bâti de 1999.","v":"Le trait rouge reprend le contour du bâti de quatre-vingt-dix-neuf.","im":1},
@@ -70,7 +74,7 @@ window.VISITE=[
   {"s":"L'ensemble est inauguré le 28 juin 2025, avec un nouveau giratoire entre les deux bâtiments.","v":"L'ensemble est inauguré le vingt-huit juin deux mille vingt-cinq, avec un nouveau giratoire entre les deux bâtiments.","zone":[{"c":[370740,6632860,25,25],"n":"Rond-point de l'Europe"}]}
 ]},
 {"t":"Et maintenant ?","x":370420,"y":6632120,"z":3.5,"seq":[
-  {"s":"Au sud, entre le bourg et la déviation, la ZAC du Plessis : près de 20 hectares de terres agricoles promis à l'urbanisation depuis 2010.","v":"Au sud, entre le bourg et la déviation, la ZAC du Plessis : près de vingt hectares de terres agricoles promis à l'urbanisation depuis deux mille dix.","im":0,"zone":[{"c":[370380,6632120,300,190],"n":"ZAC du Plessis"}],"vue":[369900,6631650,370860,6632420]},
+  {"s":"Au sud, entre le bourg et la déviation, la ZAC du Plessis : près de 20 hectares de terres agricoles promis à l'urbanisation depuis 2010.","v":"Au sud, entre le bourg et la déviation, la ZAC du Plessi : près de vingt hectares de terres agricoles promis à l'urbanisation depuis deux mille dix.","im":0,"zone":[{"c":[370380,6632120,300,190],"n":"ZAC du Plessis"}],"vue":[369900,6631650,370860,6632420]},
   {"s":"Avant les maisons, les archéologues y ont mis au jour une ferme gauloise entourée de trois enclos, et un site mérovingien où l'on travaillait le verre.","im":0,"zone":[{"i":"images/fouilles-plessis.png","b":[370430.4,6632114.7,370648.4,6632252.1],"n":"Fossés mis au jour en 2018"}],"vue":[370540,6632185,4.2],"lien":{"t":"Plan : J.-M. Bryand, Inrap. Lire le rapport de fouille (PDF)","u":"https://www.laferriere-vendee.fr/medias/2021/05/85_La_Ferriere_ZAC_du_Plessis_le_Plessis_Bergeret_1_OA186310_web.pdf"}},
   {"s":"Voici leurs fossés, tels que l'Inrap les a relevés en 2018.","v":"Voici leurs fossés, tels que l'Inrap les a relevés en deux mille dix-huit.","zone":[{"i":"images/fouilles-plessis.png","b":[370430.4,6632114.7,370648.4,6632252.1],"n":"Fossés mis au jour en 2018"}],"lien":{"t":"Plan : J.-M. Bryand, Inrap. Lire le rapport de fouille (PDF)","u":"https://www.laferriere-vendee.fr/medias/2021/05/85_La_Ferriere_ZAC_du_Plessis_le_Plessis_Bergeret_1_OA186310_web.pdf"}},
   {"s":"La première tranche est sortie de terre : 16 maisons et une résidence.","v":"La première tranche est sortie de terre : seize maisons et une résidence.","im":1,"bat":2,"zone":[{"c":[370600,6632220,110,80],"n":"Première tranche"}],"vue":[370600,6632220,3.6]},
