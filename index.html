@@ -136,12 +136,19 @@ body.cmp #visiter{display:block}
 #notice.visite{width:min(540px,calc(100% - 24px))}
 #notice.visite #n-texte{font-size:15px}
 body.docu .leaflet-photo-pane .leaflet-layer,body.docu .leaflet-overlay-pane{transition:opacity 3s ease-in-out}
-#avance{position:absolute;left:0;right:0;top:-5px;height:5px;overflow:hidden}
-#avance i{display:block;width:0;height:100%;background:rgba(255,255,255,.6)}
+#avance{position:absolute;left:0;right:0;top:-13px;height:21px;cursor:pointer}
+#avance i{position:absolute;left:0;top:8px;width:0;height:5px;background:rgba(255,255,255,.65)}
+#avance:hover i{top:6px;height:7px}
+#notice.visite #n-texte.st{font-size:18px;line-height:1.35;font-weight:500;min-height:4.05em;text-wrap:pretty}
+#notice.visite .actions{flex-wrap:wrap}
+#vitesse{min-width:52px;font-variant-numeric:tabular-nums}
+.leaflet-projo-pane{opacity:0;transition:opacity .7s}
+.etiq span{position:absolute;left:0;bottom:7px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:2px;background:rgba(243,241,234,.95);color:#1d2126;font:600 13px/1.5 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 1px 5px rgba(0,0,0,.5)}
 #jouer{min-width:86px;font-weight:600!important}
 #son[aria-pressed=false]{color:var(--encre-douce);text-decoration:line-through}
 #epoque{display:none;position:absolute;z-index:900;top:14px;right:16px;padding:3px 12px 4px;border-radius:2px;background:rgba(20,22,26,.72);color:#fff;font:600 30px/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;transition:opacity .9s}
 body.docu #epoque{display:block}
+@media (max-width:600px){#epoque{top:62px;right:auto;left:12px;font-size:22px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -205,7 +212,7 @@ body.docu #epoque{display:block}
   <span class="etq avant" id="etq1">1999</span><span class="etq apres" id="etq2">Aujourd'hui</span>
 </div>
 <aside id="notice" aria-live="polite" hidden>
-  <div id="avance" hidden><i></i></div>
+  <div id="avance" title="Cliquer pour revenir en arrière ou avancer dans le commentaire" hidden><i></i></div>
   <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
   <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
   <p id="n-etape" hidden></p>
@@ -216,6 +223,7 @@ body.docu #epoque{display:block}
     <button id="quitter" type="button" hidden>Quitter la visite</button>
     <button id="jouer" type="button" hidden>Pause</button>
     <button id="son" type="button" aria-pressed="true" title="Activer ou couper la voix" hidden>Voix</button>
+    <button id="vitesse" type="button" title="Vitesse de la voix" hidden>1×</button>
     <button id="prec" type="button" title="Lieu précédent" aria-label="Lieu précédent">←</button>
     <button id="suiv" type="button" title="Lieu suivant" aria-label="Lieu suivant">→</button>
   </div>
@@ -224,6 +232,8 @@ body.docu #epoque{display:block}
 <script src="tiles.js"></script>
 <script src="tiles85.js"></script>
 <script src="emprise1999.js"></script>
+<script src="visite.js"></script>
+<script src="audio/reperes.js"></script>
 <script>
 (function(){
   var X0=367600, Y1=6634700, RES=0.085, NZ=6, TS=2048, R0=RES*Math.pow(2,NZ);
@@ -251,7 +261,7 @@ body.docu #epoque{display:block}
   };
   var an='1999',A85=!!window.TILES85;
   function autre(){return an==='1999'?'1985':'1999';}
-  function couche(a,o){return new Couche('',L.extend({idx:ANS[a].idx,dir:ANS[a].dir,tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false},o));}
+  function couche(a,o){return new Couche('',L.extend({idx:ANS[a].idx,dir:ANS[a].dir,tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false},o));}
   var photo=couche(an,{pane:'photo'}).addTo(map);
   photo.setZIndex(5);
   var emprise=L.latLngBounds([6629700,367700],[6634650,372700]);
@@ -337,7 +347,7 @@ body.docu #epoque{display:block}
   el('fond').addEventListener('change',function(){
     if(fond){fond.remove();fond=null;}
     if(this.value==='autre'){fond=couche(autre(),{zIndex:1}).addTo(map);}
-    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);}
+    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1,updateWhenIdle:false}).addTo(map);}
     appliquer();
   });
   function annee(a){ // change la mission affichée au-dessus ; si on comparait les deux missions, elles échangent leurs places
@@ -423,25 +433,29 @@ body.docu #epoque{display:block}
   el('prec').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape-1);}else ouvrir((courant+NL-1)%NL);});
   el('suiv').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape+1);}else ouvrir((courant+1)%NL);});
   document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;if(etape>=0)quitter();else if(courant>=0)fermer();});
-  // Visite commentée, à la manière d'un documentaire. Chaque étape donne la vue (x, y, z ou vue d'ensemble), l'année de départ (a),
-  // le texte dit et affiché (p ; v = variante pour la voix quand l'écrit se lit mal à voix haute) et, s'il y a un avant/après,
-  // le moment du fondu (k, fraction du commentaire) vers l'image de comparaison (f : 'autre' = l'autre mission, sinon aujourd'hui).
-  // La voix vient de audio/visite-01.mp3 … (voir fabrication/voix.py) ; sans ces fichiers, la synthèse vocale du navigateur prend le relais.
-  var VISITE=[
-    {t:"Février 1985",a:'1985',x:370650,y:6632650,z:2,p:"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière. Le bourg sort de dix années de croissance rapide : près de 2 400 habitants en 1975, près de 3 400 au recensement de 1982, et un nombre de logements qui a bondi de plus de 40 %. Le premier lotissement, les Floralies, date de 1973. Au sud-est, pourtant, la ville s'arrête net sur les prairies, et le Bois Imbert n'est encore que des champs."},
-    {t:"Quatorze ans plus tard",a:'1985',f:'autre',x:370900,y:6632300,z:3,k:.22,p:"Au sud-est du bourg, en 1985 : des prairies cloisonnées de haies et quelques maisons le long des chemins. Quatorze ans plus tard, un quartier entier les a remplacées, de la rue des Prés à la rue des Charmes. C'est la plus grande extension du bourg entre les deux prises de vue. Dans le même temps, le centre a été remanié : un sens unique autour de l'église en 1987, un centre culturel en 1993, la mairie agrandie en 1996."},
-    {t:"Le 15 mars 1999",p:"Le 15 mars 1999, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg s'est formé en étoile autour de l'église, le long de l'ancienne route napoléonienne de La Roche-sur-Yon. Deux zones d'activités s'étirent au bord des routes, et le bocage commence aux dernières maisons. Moins de quatre mois plus tard, le 4 juillet, le Tour de France traversera la commune.",v:"Le 15 mars 1999, un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière, au quatre-millième. La commune compte 3 948 habitants. Le bourg s'est formé en étoile autour de l'église, le long de l'ancienne route napoléonienne de La Roche-sur-Yon. Deux zones d'activités s'étirent au bord des routes, et le bocage commence aux dernières maisons. Moins de quatre mois plus tard, le 4 juillet, le Tour de France traversera la commune."},
-    {t:"Le même cadre, aujourd'hui",k:.05,p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des ateliers et des entrepôts au nord-ouest. La commune a passé le cap des 5 000 habitants en 2013 et en compte 5 454 en 2023, soit 1 500 de plus qu'en 1999. On y vit surtout en maison individuelle, et près de huit ménages sur dix sont propriétaires de leur logement."},
-    {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,k:.13,p:"À l'ouest du bourg, en 1999 : des champs et un verger. En 2007, la commune y lance elle-même l'aménagement de son plus grand quartier, le Caillou Blanc, sur plus de 20 hectares. La première tranche compte 120 logements ; la deuxième, en 2012, en ajoute 52. D'autres ont suivi jusqu'à aujourd'hui, avec des maisons plus serrées qu'autrefois et une part de logements aidés."},
-    {t:"La Girolle",x:370550,y:6633500,z:3,k:.36,p:"Au nord, même scénario quelques années plus tôt. En 1999, de grandes parcelles cultivées s'étendent au-delà des Floralies, le premier lotissement de la commune. Dans les années 2000, la ville part vers le nord-est : le lotissement de la Girolle, puis le Pré de la Motte, à l'est. Il a fallu suivre avec des écoles et des salles de sport. Regardez les limites du quartier : ce sont encore celles des haies du bocage, dont la commune garde 355 kilomètres."},
-    {t:"La déviation et la route Nationale",x:369740,y:6632170,z:3.5,k:.15,p:"En 1999, la route de La Roche-sur-Yon file tout droit vers le bourg. Depuis, la départementale 101 a été déviée : elle contourne la ville par l'ouest et le sud, de la route de Dompierre à celle de La Chaize, et trois giratoires lui dessinent une nouvelle limite. Mais l'ancienne route napoléonienne, la RD 160, traverse toujours le centre, avec près de dix mille véhicules par jour. Son contournement par le nord est à l'étude depuis 2004.",v:"En 1999, la route de La Roche-sur-Yon file tout droit vers le bourg. Depuis, la départementale 101 a été déviée : elle contourne la ville par l'ouest et le sud, de la route de Dompierre à celle de La Chaize, et trois giratoires lui dessinent une nouvelle limite. Mais l'ancienne route napoléonienne, la départementale 160, traverse toujours le centre, avec près de dix mille véhicules par jour. Son contournement par le nord est à l'étude depuis 2004."},
-    {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,k:.3,p:"Au nord-ouest, la zone artisanale de la route de Dompierre, créée en 1976. C'est ici qu'est née Vendée Sani-Therm, coopérative d'achat des plombiers-chauffagistes, rejointe vers 1980 par les carreleurs, les menuisiers et les maçons. En 2001, le site devient le premier Artipôle, une enseigne aujourd'hui nationale. L'Union des Artisans du Bois, 440 artisans adhérents, y a investi plus de 21 millions d'euros entre 2018 et 2025 : ses halles couvrent désormais plusieurs hectares d'anciens prés."},
-    {t:"Le centre refait",x:370700,y:6632830,z:4.5,k:.25,p:"Dans la nuit du 6 décembre 2019, un incendie criminel rend la mairie inutilisable. La commune choisit de tout redistribuer. La mairie s'installe dans l'ancien centre culturel ; à la place de l'ancienne mairie s'élève un pôle culturel et associatif, dont la médiathèque ouvre en mars 2025. Il porte le nom de Marcel Rivière, maire de 1970 à 1994. L'ensemble est inauguré le 28 juin 2025, avec un nouveau giratoire entre les deux bâtiments."},
-    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,k:.42,p:"Au sud, entre le bourg et la déviation, la ZAC du Plessis : près de 20 hectares de terres agricoles promis à l'urbanisation depuis 2010. Avant les maisons, les archéologues y ont mis au jour un site gaulois et un autre du haut Moyen Âge. La première tranche est sortie de terre : 16 maisons et une résidence. En novembre 2026, la commune a cédé les 18 hectares restants à Vendée Expansion, qui les aménagera sur une quinzaine d'années. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
-  ];
+  // Visite commentée, à la manière d'un documentaire. Les étapes sont dans visite.js : une vue de départ (x, y, z, sinon vue d'ensemble),
+  // l'année de départ (a), l'image de comparaison (f : 'autre' = l'autre mission, sinon aujourd'hui) et une suite de phrases (seq).
+  // Chaque phrase porte son texte (s ; v = le même en toutes lettres pour la voix) et, au besoin : im (0 l'image ancienne, 1 l'image de
+  // comparaison, valable jusqu'au prochain im), bat (nombre de battements avant/après), zone (lieux mis en lumière : c = ellipse x, y, rx, ry
+  // avec un nom n, ou l = route de TRACES) et vue (x, y, z ou cadre x1, y1, x2, y2 : la caméra s'y rend pendant la phrase).
+  // La voix vient de audio/visite-01.mp3 … et les débuts de phrase de audio/reperes.js (fabrication/voix.py) ; sans ces fichiers,
+  // la synthèse vocale du navigateur prend le relais, ou à défaut l'étape dure le temps de la lecture.
+  var VISITE=window.VISITE||[],TRACES=window.TRACES||{},REPERES=window.REPERES||[];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var joue=false,son=true,audio=null,sansFichier=false,voix='',dit=null,ditFini=false,T=0,D=1,der=0,repos=0,bascule=false,vu=0,ech=1,ech0=1,ech1=1;
+  var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier=false,voix='',dit=null,ditFini=false;
+  var T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
   var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+  map.createPane('projo').style.zIndex=450;map.getPane('projo').style.pointerEvents='none';
+  var projo=L.layerGroup().addTo(map);
+  var rprojo=L.svg({pane:'projo',padding:2}); // large marge : le masque ne doit pas être rogné pendant un travelling
+  function dire(s){return s.v||s.s;}
+  function estime(e){var n=0;e.seq.forEach(function(s){n+=dire(s).length+1;});return Math.max(6,n/15);}
+  function minuter(i){ // début de chaque phrase en secondes : mesuré sur l'enregistrement, sinon réparti au prorata des longueurs
+    var e=VISITE[i],r=REPERES[i];
+    if(voix==='f'&&r&&r.t&&r.t.length===e.seq.length){deb=r.t.slice();return;}
+    var n=0,tot=0;e.seq.forEach(function(s){tot+=dire(s).length+1;});
+    deb=e.seq.map(function(s){var t=n/tot*D;n+=dire(s).length+1;return t;});
+  }
   function regler(cmp,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là ; la photo ancienne repart opaque
     annee(a||'1999');
     var f=el('fond'),v=cmp?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
@@ -449,58 +463,122 @@ body.docu #epoque{display:block}
     if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
   }
   function epoque(e,apres){el('epoque').textContent=!apres?(e.a||'1999'):e.f==='autre'?(e.a==='1985'?'1999':'1985'):"Aujourd'hui";}
-  function fondre(e){ // le fondu lui-même est une transition CSS : la photo ancienne s'efface, le contour du bâti apparaît
-    bascule=true;el('opacite').value=0;photo.setOpacity(0);map.getPane('overlayPane').style.opacity=1;epoque(e,true);
+  function fondre(im,vite){ // le fondu est une transition CSS : la photo ancienne s'efface ou revient, le contour du bâti suit
+    var d=vite?'1.3s':'',ov=map.getPane('overlayPane'),c=photo.getContainer();img=im;chg=horl;
+    if(c)c.style.transitionDuration=d;ov.style.transitionDuration=d;
+    el('opacite').value=im?0:100;photo.setOpacity(im?0:1);ov.style.opacity=im?1:0;epoque(VISITE[etape],im);
   }
-  function taire(){if(audio){audio.onerror=null;audio.pause();}if(synth)synth.cancel();dit=null;}
-  function parler(i){ // un fichier son s'il existe, sinon la voix du navigateur, sinon rien (le texte reste à l'écran et l'étape dure le temps de le lire)
-    var e=VISITE[i];voix='';
-    if(!son)return;
-    if(!sansFichier){
+  function imageA(tv){ // image voulue à l'instant tv ; un battement alterne avant et après toutes les BAT secondes et finit sur l'après
+    var q=VISITE[etape].seq,k=seg;while(k>=0&&q[k].im===undefined)k--;
+    if(k<0)return {im:0};
+    if(!q[k].bat||calme)return {im:q[k].im};
+    var p=k-1;while(p>=0&&q[p].im===undefined)p--;
+    var prec=p<0?0:q[p].bat?1:q[p].im,n=prec?2*q[k].bat:2*q[k].bat-1,ph=Math.floor((tv-deb[k])/BAT);
+    return {im:ph>=n?1:(ph%2===0)===!prec?1:0,bat:true};
+  }
+  function ellipse(c){var p=[],k,a;for(k=0;k<48;k++){a=k/24*Math.PI;p.push([c[1]+(c[3]||c[2])*Math.sin(a),c[0]+c[2]*Math.cos(a)]);}return p;}
+  var vol=false,zvu=0;
+  function eclairer(zs){ // met des lieux en lumière : la carte s'assombrit autour des ellipses, les routes sont surlignées
+    var pane=map.getPane('projo');
+    if(!zs||!zs.length){zvu=0;pane.style.opacity=0;return;}
+    var cle=JSON.stringify(zs);zvu=1;pane.style.opacity=vol?0:1;if(cle===zcle)return;
+    zcle=cle;projo.clearLayers();
+    var trous=zs.filter(function(z){return z.c;}).map(function(z){return ellipse(z.c);});
+    if(trous.length){var b=emprise.pad(4);
+      L.polygon([[b.getSouthWest(),b.getNorthWest(),b.getNorthEast(),b.getSouthEast()]].concat(trous),{pane:'projo',renderer:rprojo,interactive:false,stroke:false,fillColor:'#000',fillOpacity:.5}).addTo(projo);
+      trous.forEach(function(t){L.polygon(t,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#fff',weight:2,opacity:.95}).addTo(projo);});}
+    zs.forEach(function(z){
+      if(z.l&&TRACES[z.l]){var pts=TRACES[z.l].map(function(p){return [p[1],p[0]];});
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#fff',weight:10,opacity:.5,lineJoin:'round'}).addTo(projo);
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:4,opacity:1,lineJoin:'round'}).addTo(projo);}
+      if(z.n&&z.c){var m=L.marker([z.c[1]+(z.c[3]||z.c[2]),z.c[0]],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
+        m.getElement().firstChild.textContent=z.n;}
+    });
+  }
+  function camera(v,dur){ // un changement d'échelle se fait en vol ; à échelle égale, c'est un travelling qui dure le temps de la phrase
+    var b=v.length===4&&[[v[1],v[0]],[v[3],v[2]]];
+    if(calme){if(b)map.fitBounds(b,{animate:false});else map.setView([v[1],v[0]],v[2],{animate:false});return;}
+    if(b||Math.abs(map.getZoom()-v[2])>.05){ // pendant un vol, la mise en lumière attend : son masque est dessiné pour la vue d'arrivée
+      vol=true;map.getPane('projo').style.opacity=0;
+      map.once('moveend',function(){vol=false;map.getPane('projo').style.opacity=zvu;});}
+    if(b)map.flyToBounds(b,{duration:Math.max(1.5,Math.min(dur,4))});
+    else if(Math.abs(map.getZoom()-v[2])>.05)map.flyTo([v[1],v[0]],v[2],{duration:Math.max(1.5,Math.min(dur,4.5))});
+    else map.panTo([v[1],v[0]],{animate:true,duration:Math.max(1,dur),easeLinearity:1});
+  }
+  function soustitre(){ // avec la voix, une phrase à la fois ; sans elle, tout le texte de l'étape
+    var q=VISITE[etape].seq,n=el('n-texte');n.classList.toggle('st',son);
+    n.textContent=son?q[Math.max(0,seg)].s:q.map(function(s){return s.s;}).join(' ');
+  }
+  function entrer(j){var s=VISITE[etape].seq[j];seg=j;soustitre();
+    if(s.vue)camera(s.vue,((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit);
+    eclairer(s.zone);}
+  function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
+  function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien
+    var e=VISITE[i];voix='';j0=j0||0;
+    if(son&&!sansFichier){
       voix='f';if(!audio)audio=new Audio();
       audio.onerror=function(){sansFichier=true;if(etape===i&&joue)parler(i);};
-      audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';
+      audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';audio.defaultPlaybackRate=audio.playbackRate=vit;
       var pr=audio.play();if(pr&&pr.catch)pr.catch(function(x){if(x&&x.name==='NotAllowedError'&&etape===i)jouer(false);});
-      return;
+      D=(REPERES[i]&&REPERES[i].d)||estime(e);minuter(i);T=0;return;
     }
-    if(!synth)return;
-    voix='s';ditFini=false;
-    var u=new SpeechSynthesisUtterance((e.v||e.p).replace(/(\d) (?=\d{3}(?!\d))/g,'$1')),fr=synth.getVoices().filter(function(w){return /^fr/i.test(w.lang);});
-    if(synth.getVoices().length&&!fr.length){voix='';return;} // pas de voix française sur cet appareil : mieux vaut le silence
-    u.lang='fr-FR';u.rate=.95;if(fr.length)u.voice=fr.filter(function(w){return /^fr.FR/i.test(w.lang);})[0]||fr[0];
-    u.onend=u.onerror=function(){if(dit!==u)return;if(T<D*.4)voix='';else ditFini=true;}; // une voix qui s'arrête aussitôt n'a rien dit : l'étape garde sa durée de lecture
-    dit=u;synth.cancel();synth.speak(u);
+    D=estime(e);
+    var fr=synth?synth.getVoices().filter(function(w){return /^fr/i.test(w.lang);}):[];
+    if(son&&synth&&!(synth.getVoices().length&&!fr.length))voix='s'; // pas de voix française sur cet appareil : mieux vaut le silence
+    minuter(i);T=T0=deb[j0];
+    if(voix!=='s')return;
+    ditFini=false;
+    var u=new SpeechSynthesisUtterance(e.seq.slice(j0).map(dire).join(' '));
+    u.lang='fr-FR';u.rate=.95*vit;if(fr.length)u.voice=fr.filter(function(w){return /^fr.FR/i.test(w.lang);})[0]||fr[0];
+    u.onend=u.onerror=function(){if(dit!==u)return;if(T-T0<(D-T0)*.4)voix='';else ditFini=true;}; // une voix qui s'arrête aussitôt n'a rien dit : l'étape garde sa durée de lecture
+    synth.cancel();dit=u;synth.speak(u);
   }
-  function pas(t){ // horloge de l'étape : celle du fichier son quand il y en a un, sinon la nôtre
+  function rendu(dt){ // met l'écran dans l'état voulu à l'instant T ; l'horloge est celle du fichier son quand il y en a un, sinon la nôtre
+    if(voix==='f'){if(isFinite(audio.duration)&&audio.duration>0&&Math.abs(audio.duration-D)>.02){D=audio.duration;minuter(etape);}T=audio.currentTime;}else T+=dt*vit;
+    var fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D,t=Math.min(T,D),j=0;
+    if(fin)repos+=dt*vit;horl+=dt;
+    while(j+1<deb.length&&deb[j+1]<=t)j++;
+    if(j!==seg)entrer(j);
+    var x=imageA(t+repos);if(x.im!==img)fondre(x.im,x.bat);
+    el('avance').firstChild.style.width=(t/D*100)+'%';
+    if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*t/D;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
+    return fin;
+  }
+  function pas(t){
     if(etape<0||!joue)return;
-    var dt=Math.min(.25,(t-der)/1000),e=VISITE[etape];der=t;
-    if(voix==='f'){if(isFinite(audio.duration)&&audio.duration>0)D=audio.duration;T=audio.currentTime;}else T+=dt;
-    var r=Math.min(1,T/D),fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D;
-    el('avance').firstChild.style.width=(r*100)+'%';
-    if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*r;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
-    if(e.k!==undefined&&!bascule&&((r>=e.k&&T>=3.2)||fin))fondre(e);if(bascule)vu+=dt; // jamais de fondu pendant le vol d'approche
-    if(fin){repos+=dt;
-      if(repos>1.8&&(e.k===undefined||vu>7.5)){ // la voix a fini : un temps de silence sur l'image, puis l'étape suivante
-        if(etape<VISITE.length-1){aller(etape+1);return;}
-        joue=false;boutons2();return;}}
+    var dt=Math.min(.25,(t-der)/1000);der=t;
+    if(rendu(dt)&&repos>1.8&&horl-chg>3.2){ // la voix a fini et l'image est posée : un temps de silence, puis l'étape suivante
+      if(etape<VISITE.length-1){aller(etape+1);return;}
+      joue=false;boutons2();return;}
     anim=requestAnimationFrame(pas);
   }
-  function boutons2(){el('jouer').textContent=joue?'Pause':'▶ Lecture';el('son').setAttribute('aria-pressed',String(son));}
+  function boutons2(){el('jouer').textContent=joue?'Pause':'▶ Lecture';el('son').setAttribute('aria-pressed',String(son));
+    el('vitesse').textContent=String(vit).replace('.',',')+'×';}
   function jouer(oui){
     if(etape<0||oui===joue)return;joue=oui;boutons2();cancelAnimationFrame(anim);
-    if(!joue){if(voix==='f')audio.pause();else if(synth)synth.cancel();return;}
-    var fini=voix==='f'?audio.ended:voix==='s'||T>=D||(son&&!voix);
-    if(fini||T===0){aller(etape);return;} // voix du navigateur ou étape terminée : on reprend l'étape à son début
+    if(!joue){map.stop();if(voix==='f')audio.pause();else{dit=null;if(synth)synth.cancel();}return;}
+    var fini=voix==='f'?audio.ended:T>=D;
+    if(fini||T===0){aller(etape);return;}
     if(voix==='f'){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}
-    der=performance.now();anim=requestAnimationFrame(pas);
+    else if(son){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}
+    seg=-1;der=performance.now();anim=requestAnimationFrame(pas);
+  }
+  function sauter(r){ // clic sur la barre d'avancement : on reprend l'étape à cet endroit
+    if(etape<0)return;var t=Math.max(0,Math.min(.995,r))*D,j=0;repos=0;
+    if(voix==='f'){try{audio.currentTime=t;}catch(x){}T=t;if(joue&&(audio.paused||audio.ended)){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}}
+    else if(voix==='s'&&joue){while(j+1<deb.length&&deb[j+1]<=t)j++;parler(etape,j);}
+    else T=t;
+    seg=-1;if(!joue)rendu(0);
   }
   function aller(i){
     if(i<0||i>=VISITE.length)return;
-    var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();taire();
-    el('n-etape').textContent='Visite commentée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
+    var e=VISITE[i],cmp=e.seq.some(function(s){return s.im!==undefined;}),ov=map.getPane('overlayPane');
+    etape=i;cancelAnimationFrame(anim);map.stop();taire();voix='';
+    el('n-etape').textContent='Visite commentée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;
     el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
-    regler(e.k!==undefined,e.a,e.f);map.getPane('overlayPane').style.opacity=e.k!==undefined?0:'';epoque(e,false);
-    bascule=false;vu=0;T=0;repos=0;D=Math.max(9,(e.v||e.p).length/14);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
+    regler(cmp,e.a,e.f);img=0;ov.style.transitionDuration='';ov.style.opacity=cmp?0:'';epoque(e,0);
+    T=0;repos=0;seg=-1;chg=horl;D=estime(e);minuter(i);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
+    eclairer(null);soustitre();
     var but=e.x?null:emprise;
     if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
     else if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});
@@ -508,24 +586,32 @@ body.docu #epoque{display:block}
     boutons2();
     if(joue){parler(i);der=performance.now();anim=requestAnimationFrame(pas);}
   }
+  var COMMANDES=['n-etape','n-texte','quitter','jouer','son','vitesse','avance'];
   function visiter(lecture){ // lecture : lancée par un clic, la voix peut partir ; par le lien #visite, on attend que le visiteur appuie sur Lecture
+    if(!VISITE.length)return;
     fermer(true);avant={an:an,fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
-    if(!avant.plie)bouton.click();reperes.remove();document.body.classList.add('docu');
-    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=el('jouer').hidden=el('son').hidden=el('avance').hidden=false;
+    if(!avant.plie)bouton.click();reperes_carte(false);document.body.classList.add('docu');
+    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;COMMANDES.forEach(function(c){el(c).hidden=false;});
     joue=!!lecture;aller(0);
   }
+  function reperes_carte(oui){if(oui)reperes.addTo(map);else reperes.remove();}
   function quitter(silence){
     if(etape<0)return;etape=-1;joue=false;cancelAnimationFrame(anim);map.stop();taire();
-    document.body.classList.remove('docu');map.getPane('overlayPane').style.opacity='';map.getPane('mapPane').style.scale='';ech=1;
-    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=el('jouer').hidden=el('son').hidden=el('avance').hidden=true;
+    var ov=map.getPane('overlayPane'),c=photo.getContainer();document.body.classList.remove('docu');ov.style.opacity=ov.style.transitionDuration='';if(c)c.style.transitionDuration='';
+    map.getPane('mapPane').style.scale='';ech=1;map.getPane('projo').style.opacity=0;projo.clearLayers();zcle='';
+    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;COMMANDES.forEach(function(c){el(c).hidden=true;});
     el('prec').disabled=el('suiv').disabled=false;
     if(avant){annee(avant.an);mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
-      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes.addTo(map);
+      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes_carte(true);
       var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
     if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
   }
   el('jouer').addEventListener('click',function(){jouer(!joue);});
-  el('son').addEventListener('click',function(){son=!son;boutons2();if(joue)aller(etape);});
+  el('son').addEventListener('click',function(){son=!son;boutons2();if(etape<0)return;soustitre();
+    if(!son){taire();voix='';}else if(joue){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}});
+  el('vitesse').addEventListener('click',function(){vit=VITS[(VITS.indexOf(vit)+1)%VITS.length];boutons2();
+    if(audio)audio.defaultPlaybackRate=audio.playbackRate=vit;if(joue&&voix==='s')parler(etape,Math.max(0,seg));});
+  el('avance').addEventListener('click',function(ev){var r=this.getBoundingClientRect();sauter((ev.clientX-r.left)/r.width);});
   el('visiter').addEventListener('click',function(){visiter(true);});
   el('quitter').addEventListener('click',function(){quitter();});
   el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
