@@ -440,7 +440,7 @@ body.docu #epoque{display:block}
     {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,k:.2,p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
   ];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  var joue=false,son=true,audio=null,sansFichier=false,voix='',dit=null,ditFini=false,T=0,D=1,der=0,repos=0,bascule=false,ech=1,ech0=1,ech1=1;
+  var joue=false,son=true,audio=null,sansFichier=false,voix='',dit=null,ditFini=false,T=0,D=1,der=0,repos=0,bascule=false,vu=0,ech=1,ech0=1,ech1=1;
   var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
   function regler(cmp,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là ; la photo ancienne repart opaque
     annee(a||'1999');
@@ -478,9 +478,9 @@ body.docu #epoque{display:block}
     var r=Math.min(1,T/D),fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D;
     el('avance').firstChild.style.width=(r*100)+'%';
     if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*r;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
-    if(e.k!==undefined&&!bascule&&(r>=e.k||fin))fondre(e);
+    if(e.k!==undefined&&!bascule&&((r>=e.k&&T>=3.2)||fin))fondre(e);if(bascule)vu+=dt; // jamais de fondu pendant le vol d'approche
     if(fin){repos+=dt;
-      if(repos>(e.k!==undefined&&T<D*.8?5:1.8)){ // la voix a fini : un temps de silence sur l'image, puis l'étape suivante
+      if(repos>1.8&&(e.k===undefined||vu>7.5)){ // la voix a fini : un temps de silence sur l'image, puis l'étape suivante
         if(etape<VISITE.length-1){aller(etape+1);return;}
         joue=false;boutons2();return;}}
     anim=requestAnimationFrame(pas);
@@ -500,7 +500,7 @@ body.docu #epoque{display:block}
     el('n-etape').textContent='Visite commentée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
     el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
     regler(e.k!==undefined,e.a,e.f);map.getPane('overlayPane').style.opacity=e.k!==undefined?0:'';epoque(e,false);
-    bascule=false;T=0;repos=0;D=Math.max(9,(e.v||e.p).length/14);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
+    bascule=false;vu=0;T=0;repos=0;D=Math.max(9,(e.v||e.p).length/14);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
     var but=e.x?null:emprise;
     if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
     else if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});
