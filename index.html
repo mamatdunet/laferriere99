@@ -132,6 +132,35 @@ body.cmp #visiter{display:block}
 #quitter{margin-right:auto}
 #notice button:disabled{opacity:.35;cursor:default}
 #notice.visite #suiv{background:var(--repere);border-color:var(--repere);color:#fff;font-weight:600;padding:7px 14px}
+/* Visite commentée : fondu entre les époques, lent zoom, voix et barre d'avancement */
+#notice.visite{width:min(540px,calc(100% - 24px))}
+#notice.visite #n-texte{font-size:15px}
+body.docu .leaflet-photo-pane .leaflet-layer,body.docu .leaflet-overlay-pane{transition:opacity 3s ease-in-out}
+#avance{position:absolute;left:0;right:0;top:-13px;height:21px;cursor:pointer}
+#avance i{position:absolute;left:0;top:8px;width:0;height:5px;background:rgba(255,255,255,.65)}
+#avance:hover i{top:6px;height:7px}
+#avance.charge i{width:28%!important;animation:charge 1s ease-in-out infinite alternate}
+#avance.charge::after{content:'Chargement de la carte…';position:absolute;right:0;top:-12px;padding:2px 8px;border-radius:2px;background:rgba(20,22,26,.72);color:#fff;font:500 11px/1.4 var(--texte,inherit)}
+@keyframes charge{from{left:0}to{left:72%}}
+#n-lien{margin:6px 0 0;font-size:12.5px}
+#n-lien a{color:var(--repere)}
+#notice.visite #n-texte.st{font-size:18px;line-height:1.35;font-weight:500;min-height:4.05em;text-wrap:pretty}
+#notice.visite .actions{flex-wrap:wrap}
+#vitesse{min-width:52px;font-variant-numeric:tabular-nums}
+.leaflet-projo-pane{opacity:0;transition:opacity .7s}
+.etiq span{position:absolute;left:0;bottom:7px;transform:translateX(-50%);white-space:nowrap;padding:2px 9px;border-radius:2px;background:rgba(243,241,234,.95);color:#1d2126;font:600 13px/1.5 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.05em;text-transform:uppercase;box-shadow:0 1px 5px rgba(0,0,0,.5)}
+#jouer{min-width:86px;font-weight:600!important}
+#son[aria-pressed=false]{color:var(--encre-douce);text-decoration:line-through}
+#epoque{display:none;position:absolute;z-index:900;top:12px;left:12px;padding:5px 16px 7px;border-radius:2px;border-left:5px solid var(--repere);background:rgba(20,22,26,.82);color:#fff;font:600 34px/1.1 var(--titre);letter-spacing:.04em;text-transform:uppercase;pointer-events:none;transition:background-color .9s}
+#epoque.auj{background:var(--repere);border-left-color:#fff}
+body.docu #cartouche{display:none}
+#figure{position:absolute;z-index:900;top:16px;right:16px;width:min(380px,44vw);margin:0;padding:6px;box-sizing:border-box;background:var(--cartouche);border-radius:2px;box-shadow:0 2px 12px rgba(0,0,0,.5)}
+#figure[hidden]{display:none}
+#figure img{display:block;width:100%;height:auto}
+#figure figcaption{margin-top:5px;font-size:11px;line-height:1.35}
+#figure a{color:var(--encre)}
+body.docu #epoque{display:block}
+@media (max-width:600px){#epoque{font-size:24px}#figure{top:60px;right:12px;width:62vw}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
@@ -139,6 +168,8 @@ body.cmp #visiter{display:block}
 <body>
 <div id="carte" tabindex="0" aria-label="Orthophotographie de La Ferrière en 1999"></div>
 <div id="carte2" tabindex="0" aria-label="Le même territoire, pour comparer"></div>
+<span id="epoque" aria-hidden="true"></span>
+<figure id="figure" hidden><img alt=""><figcaption><a target="_blank" rel="noopener"></a></figcaption></figure>
 <span id="tag1" class="tag">1999</span><span id="tag2" class="tag">Aujourd'hui</span>
 <section id="cartouche">
   <button id="plier" type="button" aria-expanded="true" aria-controls="marge" title="Replier le cartouche">–</button>
@@ -178,7 +209,7 @@ body.cmp #visiter{display:block}
       </div>
     </div>
   </div>
-  <button id="visiter" type="button">▶ Visite guidée : 40 ans en 10 étapes</button>
+  <button id="visiter" type="button">▶ Visite commentée : 40 ans en 10 étapes</button>
   <div id="bloc-montrer"><label><input type="checkbox" id="montrer" checked> Afficher les repères sur la carte</label></div>
   <details id="lieux" open>
     <summary>18 lieux qui ont changé depuis 1999</summary>
@@ -194,14 +225,19 @@ body.cmp #visiter{display:block}
   <span class="etq avant" id="etq1">1999</span><span class="etq apres" id="etq2">Aujourd'hui</span>
 </div>
 <aside id="notice" aria-live="polite" hidden>
+  <div id="avance" title="Cliquer pour revenir en arrière ou avancer dans le commentaire" hidden><i></i></div>
   <button id="fermer" type="button" title="Fermer la notice" aria-label="Fermer la notice">×</button>
   <h2><span id="n-num"></span><span id="n-titre" style="color:inherit;margin:0"></span></h2>
   <p id="n-etape" hidden></p>
   <p id="n-texte" hidden></p>
+  <p id="n-lien" hidden><a target="_blank" rel="noopener"></a></p>
   <dl id="n-dl"><dt id="n-dt1">1999</dt><dd id="n-avant"></dd><dt id="n-dt2">Aujourd'hui</dt><dd id="n-apres"></dd></dl>
   <div class="actions">
     <button id="voir" type="button">Comparer avec aujourd'hui</button>
     <button id="quitter" type="button" hidden>Quitter la visite</button>
+    <button id="jouer" type="button" hidden>Pause</button>
+    <button id="son" type="button" aria-pressed="true" title="Activer ou couper la voix" hidden>Voix</button>
+    <button id="vitesse" type="button" title="Vitesse de la voix" hidden>1×</button>
     <button id="prec" type="button" title="Lieu précédent" aria-label="Lieu précédent">←</button>
     <button id="suiv" type="button" title="Lieu suivant" aria-label="Lieu suivant">→</button>
   </div>
@@ -210,6 +246,8 @@ body.cmp #visiter{display:block}
 <script src="tiles.js"></script>
 <script src="tiles85.js"></script>
 <script src="emprise1999.js"></script>
+<script src="visite.js"></script>
+<script src="audio/reperes.js"></script>
 <script>
 (function(){
   var X0=367600, Y1=6634700, RES=0.085, NZ=6, TS=2048, R0=RES*Math.pow(2,NZ);
@@ -237,7 +275,7 @@ body.cmp #visiter{display:block}
   };
   var an='1999',A85=!!window.TILES85;
   function autre(){return an==='1999'?'1985':'1999';}
-  function couche(a,o){return new Couche('',L.extend({idx:ANS[a].idx,dir:ANS[a].dir,tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false},o));}
+  function couche(a,o){return new Couche('',L.extend({idx:ANS[a].idx,dir:ANS[a].dir,tileSize:TS,minZoom:0,maxNativeZoom:NAT,maxZoom:NZ+2,keepBuffer:1,updateWhenZooming:false,updateWhenIdle:false},o));}
   var photo=couche(an,{pane:'photo'}).addTo(map);
   photo.setZIndex(5);
   var emprise=L.latLngBounds([6629700,367700],[6634650,372700]);
@@ -323,7 +361,7 @@ body.cmp #visiter{display:block}
   el('fond').addEventListener('change',function(){
     if(fond){fond.remove();fond=null;}
     if(this.value==='autre'){fond=couche(autre(),{zIndex:1}).addTo(map);}
-    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1}).addTo(map);}
+    else if(this.value){fond=L.tileLayer.wms(WMS,{layers:this.value,format:'image/jpeg',version:'1.3.0',tileSize:512,maxZoom:NZ+2,zIndex:1,updateWhenIdle:false}).addTo(map);}
     appliquer();
   });
   function annee(a){ // change la mission affichée au-dessus ; si on comparait les deux missions, elles échangent leurs places
@@ -406,62 +444,216 @@ body.cmp #visiter{display:block}
   var N99=LIEUX.filter(function(l){return l.per!=='85';}).length,N85=LIEUX.length-N99,NL=A85?LIEUX.length:N99;
   el('titre85').textContent=N85+' lieux transformés entre 1985 et 1999';
   el('fermer').addEventListener('click',function(){if(etape>=0)quitter();else fermer();});
-  el('prec').addEventListener('click',function(){if(etape>=0)aller(etape-1);else ouvrir((courant+NL-1)%NL);});
-  el('suiv').addEventListener('click',function(){if(etape>=0)aller(etape+1);else ouvrir((courant+1)%NL);});
+  el('prec').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape-1);}else ouvrir((courant+NL-1)%NL);});
+  el('suiv').addEventListener('click',function(){if(etape>=0){joue=true;aller(etape+1);}else ouvrir((courant+1)%NL);});
   document.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;if(etape>=0)quitter();else if(courant>=0)fermer();});
-  // Visite guidée : chaque étape règle la vue (x, y, z ou vue d'ensemble), la comparaison (c : '' 1999 seul, 'v'/'h' rideau, 'auj' aujourd'hui seul) et un texte
-  var VISITE=[
-    {t:"Février 1985",a:'1985',x:370650,y:6632650,z:2,c:'',p:"Les 20 et 22 février 1985, un avion de l'IGN photographie une bande de terrain qui traverse La Ferrière. La commune compte environ 3 400 habitants. Le bourg s'arrête net au sud-est, et le Bois Imbert n'est encore que des champs."},
-    {t:"Quatorze ans plus tard",a:'1985',f:'autre',x:370900,y:6632300,z:3,c:'v',p:"À gauche 1985, à droite 1999. Au sud-est, les prairies ont laissé place à un quartier entier, de la rue des Prés à la rue des Charmes. C'est la plus grande extension du bourg sur la période."},
-    {t:"Le 15 mars 1999",c:'',p:"Un lundi de fin d'hiver, un autre avion de l'IGN photographie La Ferrière à 1/4000. La commune compte 3 948 habitants. Le bourg tient serré autour de l'église, deux zones d'activités s'étirent le long des routes, et le bocage commence aux dernières maisons."},
-    {t:"Le même cadre, aujourd'hui",c:'auj',p:"Le trait rouge reprend le contour du bâti de 1999. Tout ce qui en déborde a été construit depuis : des lotissements à l'ouest, au nord et à l'est, des usines au nord-ouest. La commune a gagné 1 500 habitants."},
-    {t:"Le Caillou Blanc",x:369900,y:6632500,z:3,c:'v',p:"À l'ouest, des champs et un verger. À partir de 2007, la commune y aménage son plus grand quartier : plus de 20 hectares et plus de 200 logements en moins de vingt ans."},
-    {t:"La Girolle",x:370550,y:6633500,z:3,c:'v',p:"Au nord, même scénario quelques années plus tôt. Les grandes parcelles au-delà des Floralies sont loties avant 2009. Les haies du bocage dessinent encore les limites du quartier."},
-    {t:"La route contourne le bourg",x:369740,y:6632170,z:3.5,c:'h',p:"En 1999, la route de La Roche-sur-Yon entre tout droit dans le bourg. Une déviation la relie depuis à Dompierre et à La Chaize par l'ouest et le sud : trois giratoires et une nouvelle limite pour la ville."},
-    {t:"Artipôle change d'échelle",x:369650,y:6633500,z:2.5,c:'v',p:"La zone artisanale de 1976 a débordé vers le nord. Les halles de l'Union des Artisans du Bois, agrandies depuis 2018, couvrent à elles seules plusieurs hectares d'anciens prés."},
-    {t:"Le centre refait",x:370700,y:6632830,z:4.5,c:'v',p:"En décembre 2019, la mairie brûle. Six ans plus tard, le centre a changé de visage : un pôle culturel à sa place, une mairie neuve dans l'ancien centre culturel, un giratoire entre les deux."},
-    {t:"Et maintenant ?",x:370490,y:6632150,z:3.5,c:'v',p:"Au sud, la ZAC du Plessis sort de terre : 16 maisons et une résidence sur près de 20 hectares promis à l'urbanisation. La suite de l'histoire s'écrit ici. Les lieux des deux listes restent à explorer à votre rythme."}
-  ];
+  // Visite commentée, à la manière d'un documentaire. Les étapes sont dans visite.js : une vue de départ (x, y, z, sinon vue d'ensemble),
+  // l'année de départ (a), l'image de comparaison (f : 'autre' = l'autre mission, sinon aujourd'hui) et une suite de phrases (seq).
+  // Chaque phrase porte son texte (s ; v = le même en toutes lettres pour la voix) et, au besoin : im (0 l'image ancienne, 1 l'image de
+  // comparaison, valable jusqu'au prochain im), bat (nombre de battements avant/après), zone (lieux mis en lumière : c = ellipse x, y, rx, ry
+  // avec un nom n, ou l = route de TRACES) et vue (x, y, z ou cadre x1, y1, x2, y2 : la caméra s'y rend pendant la phrase).
+  // La voix vient de audio/visite-01.mp3 … et les débuts de phrase de audio/reperes.js (fabrication/voix.py) ; sans ces fichiers,
+  // la synthèse vocale du navigateur prend le relais, ou à défaut l'étape dure le temps de la lecture.
+  var VISITE=window.VISITE||[],TRACES=window.TRACES||{},REPERES=window.REPERES||[];
   var etape=-1,avant=null,anim=0,calme=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function regler(c,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là
+  var joue=false,son=true,vit=1,VITS=[1,1.25,1.5,.85],audio=null,sansFichier=false,voix='',dit=null,ditFini=false;
+  var T=0,T0=0,D=1,der=0,repos=0,horl=0,chg=0,seg=-1,img=0,deb=[0],zcle='',ech=1,ech0=1,ech1=1,BAT=2.6;
+  var synth=window.speechSynthesis&&window.SpeechSynthesisUtterance?window.speechSynthesis:null;
+  map.createPane('projo').style.zIndex=450;map.getPane('projo').style.pointerEvents='none';
+  var projo=L.layerGroup().addTo(map);
+  var rprojo=L.svg({pane:'projo',padding:2}); // large marge : le masque ne doit pas être rogné pendant un travelling
+  function dire(s){return s.v||s.s;}
+  function estime(e){var n=0;e.seq.forEach(function(s){n+=dire(s).length+1;});return Math.max(6,n/15);}
+  function minuter(i){ // début de chaque phrase en secondes : mesuré sur l'enregistrement, sinon réparti au prorata des longueurs
+    var e=VISITE[i],r=REPERES[i];
+    if(voix==='f'&&r&&r.t&&r.t.length===e.seq.length){deb=r.t.slice();return;}
+    var n=0,tot=0;e.seq.forEach(function(s){tot+=dire(s).length+1;});
+    deb=e.seq.map(function(s){var t=n/tot*D;n+=dire(s).length+1;return t;});
+  }
+  function regler(cmp,a,f0){ // met l'année et la comparaison dans l'état demandé sans recharger le fond s'il est déjà là ; la photo ancienne repart opaque
     annee(a||'1999');
-    var f=el('fond'),v=c?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
-    el('double').checked=false;
-    if(c==='auj'){mode='fondu';el('opacite').value=0;}else if(c){mode=c;}
+    var f=el('fond'),v=cmp?(f0||'ORTHOIMAGERY.ORTHOPHOTOS'):'';
+    el('double').checked=false;mode='fondu';el('opacite').value=100;
     if(f.value!==v){f.value=v;f.dispatchEvent(new Event('change'));}else appliquer();
   }
-  function ouvrirRideau(){ // le rideau part du bord (tout 1999) et s'ouvre jusqu'au milieu
-    cancelAnimationFrame(anim);if(calme){placer(0.5);return;}
-    var t0=null;(function pas(t){if(t0===null)t0=t;var k=Math.min(1,(t-t0)/1600);k=1-Math.pow(1-k,3);placer(0.98-0.48*k);if(k<1&&etape>=0)anim=requestAnimationFrame(pas);})(performance.now());
+  function epoque(e,apres){var a=!apres?(e.a||'1999'):e.f==='autre'?(e.a==='1985'?'1999':'1985'):'',n=el('epoque');
+    n.textContent=a==='1985'?'Février 1985':a==='1999'?'Mars 1999':"Aujourd'hui";n.classList.toggle('auj',!a);}
+  function fondVu(im,d){ // l'image d'après ne se montre que quand on la regarde : hors de l'emprise de la photo ancienne, on ne mélange pas les époques
+    var c=fond&&fond.getContainer();if(!c)return;
+    c.style.transition=d?'opacity '+(d*.4)+'s ease-in-out '+(im?0:d*.6)+'s':'none';fond.setOpacity(im?1:0);}
+  function fondre(im,vite){ // le fondu est une transition CSS : la photo ancienne s'efface ou revient, le contour du bâti suit
+    var d=vite?'1.3s':'',ov=map.getPane('overlayPane'),c=photo.getContainer();img=im;chg=horl;
+    if(c)c.style.transitionDuration=d;ov.style.transitionDuration=d;
+    el('opacite').value=im?0:100;photo.setOpacity(im?0:1);ov.style.opacity=im?1:0;epoque(VISITE[etape],im);fondVu(im,vite?1.3:3);
+  }
+  function imageA(tv){ // image voulue à l'instant tv ; un battement alterne avant et après toutes les BAT secondes et finit sur l'après
+    var q=VISITE[etape].seq,k=seg;while(k>=0&&q[k].im===undefined)k--;
+    if(k<0)return {im:0};
+    if(!q[k].bat||calme)return {im:q[k].im};
+    var p=k-1;while(p>=0&&q[p].im===undefined)p--;
+    var prec=p<0?0:q[p].bat?1:q[p].im,n=prec?2*q[k].bat:2*q[k].bat-1,ph=Math.floor((tv-deb[k])/BAT);
+    return {im:ph>=n?1:(ph%2===0)===!prec?1:0,bat:true};
+  }
+  function ellipse(c){var p=[],k,a;for(k=0;k<48;k++){a=k/24*Math.PI;p.push([c[1]+(c[3]||c[2])*Math.sin(a),c[0]+c[2]*Math.cos(a)]);}return p;}
+  var vol=false,zvu=0;
+  function eclairer(zs){ // met des lieux en lumière : la carte s'assombrit autour des ellipses, les routes sont surlignées
+    var pane=map.getPane('projo');
+    if(!zs||!zs.length){zvu=0;pane.style.opacity=0;return;}
+    var cle=JSON.stringify(zs);zvu=1;pane.style.opacity=vol?0:1;if(cle===zcle)return;
+    zcle=cle;projo.clearLayers();
+    var trous=zs.filter(function(z){return z.c;}).map(function(z){return ellipse(z.c);});
+    var ims=zs.filter(function(z){return z.i;});
+    if(trous.length||ims.length){var b=emprise.pad(4);
+      L.polygon([[b.getSouthWest(),b.getNorthWest(),b.getNorthEast(),b.getSouthEast()]].concat(trous),{pane:'projo',renderer:rprojo,interactive:false,stroke:false,fillColor:'#000',fillOpacity:.5}).addTo(projo);
+      trous.forEach(function(t){L.polygon(t,{pane:'projo',renderer:rprojo,interactive:false,fill:false,color:'#fff',weight:2,opacity:.95}).addTo(projo);});}
+    zs.forEach(function(z){
+      if(z.l&&TRACES[z.l]){var pts=TRACES[z.l].map(function(p){return [p[1],p[0]];});
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#fff',weight:10,opacity:.5,lineJoin:'round'}).addTo(projo);
+        L.polyline(pts,{pane:'projo',renderer:rprojo,interactive:false,color:'#ffd23f',weight:4,opacity:1,lineJoin:'round'}).addTo(projo);}
+      if(z.i)L.imageOverlay(z.i,[[z.b[1],z.b[0]],[z.b[3],z.b[2]]],{pane:'projo',interactive:false}).addTo(projo); // un plan calé sur la carte
+      if(z.n&&(z.c||z.i)){var m=L.marker(z.c?[z.c[1]+(z.c[3]||z.c[2]),z.c[0]]:[z.b[3],(z.b[0]+z.b[2])/2],{pane:'projo',interactive:false,keyboard:false,icon:L.divIcon({className:'etiq',html:'<span></span>',iconSize:[0,0]})}).addTo(projo);
+        m.getElement().firstChild.textContent=z.n;}
+    });
+  }
+  function camera(v,dur,vite){ // un changement d'échelle se fait en vol ; à échelle égale, c'est un travelling qui dure le temps de la phrase
+    var b=v.length===4&&[[v[1],v[0]],[v[3],v[2]]];
+    if(calme){if(b)map.fitBounds(b,{animate:false});else map.setView([v[1],v[0]],v[2],{animate:false});return;}
+    if(b||Math.abs(map.getZoom()-v[2])>.05){ // pendant un vol, la mise en lumière attend : son masque est dessiné pour la vue d'arrivée
+      vol=true;map.getPane('projo').style.opacity=0;
+      map.once('moveend',function(){vol=false;map.getPane('projo').style.opacity=zvu;});}
+    var dv=Math.max(1.1,Math.min(dur*.45,3)); // le vol laisse à la phrase le temps de montrer son lieu
+    if(b)map.flyToBounds(b,{duration:dv});
+    else if(Math.abs(map.getZoom()-v[2])>.05)map.flyTo([v[1],v[0]],v[2],{duration:dv});
+    else if(vite)map.panTo([v[1],v[0]],{animate:true,duration:Math.max(.8,Math.min(dur*.35,1.6))}); // un lieu à montrer : on y va sans traîner
+    else map.panTo([v[1],v[0]],{animate:true,duration:Math.max(1,dur),easeLinearity:1});
+  }
+  function soustitre(){ // avec la voix, une phrase à la fois ; sans elle, tout le texte de l'étape
+    var q=VISITE[etape].seq,n=el('n-texte');n.classList.toggle('st',son);
+    n.textContent=son?q[Math.max(0,seg)].s:q.map(function(s){return s.s;}).join(' ');
+    var ls=(son?[q[Math.max(0,seg)]]:q).filter(function(s){return s.lien;}),pl=el('n-lien');pl.hidden=!ls.length;
+    if(ls.length){pl.firstChild.textContent=ls[0].lien.t;pl.firstChild.href=ls[0].lien.u;}
+    var fs=(son?[q[Math.max(0,seg)]]:[]).filter(function(s){return s.fig;}),fg=el('figure');fg.hidden=!fs.length; // une illustration, le temps d'une phrase
+    if(fs.length){var f=fs[0].fig,im=fg.firstChild,a=fg.lastChild.firstChild;if(im.getAttribute('src')!==f.src)im.src=f.src;a.textContent=f.leg;a.href=f.u;}
+  }
+  function entrer(j){var s=VISITE[etape].seq[j];seg=j;soustitre();
+    if(s.vue)camera(s.vue,((j+1<deb.length?deb[j+1]:D)-Math.min(T,D))/vit,!!(s.zone&&s.zone.some(function(z){return z.c||z.i;})));
+    eclairer(s.zone);}
+  function taire(){if(audio){audio.onerror=null;audio.pause();}dit=null;if(synth)synth.cancel();}
+  function parler(i,j0){ // un fichier son s'il existe, sinon la voix du navigateur à partir de la phrase j0, sinon rien
+    var e=VISITE[i];voix='';j0=j0||0;
+    if(son&&!sansFichier){
+      voix='f';if(!audio)audio=new Audio();
+      audio.onerror=function(){sansFichier=true;if(etape===i&&joue)parler(i);};
+      audio.src='audio/visite-'+(i<9?'0':'')+(i+1)+'.mp3';audio.defaultPlaybackRate=audio.playbackRate=vit;
+      var pr=audio.play();if(pr&&pr.catch)pr.catch(function(x){if(x&&x.name==='NotAllowedError'&&etape===i)jouer(false);});
+      D=(REPERES[i]&&REPERES[i].d)||estime(e);minuter(i);T=0;return;
+    }
+    D=estime(e);
+    var fr=synth?synth.getVoices().filter(function(w){return /^fr/i.test(w.lang);}):[];
+    if(son&&synth&&!(synth.getVoices().length&&!fr.length))voix='s'; // pas de voix française sur cet appareil : mieux vaut le silence
+    minuter(i);T=T0=deb[j0];
+    if(voix!=='s')return;
+    ditFini=false;
+    var u=new SpeechSynthesisUtterance(e.seq.slice(j0).map(dire).join(' '));
+    u.lang='fr-FR';u.rate=.95*vit;if(fr.length)u.voice=fr.filter(function(w){return /^fr.FR/i.test(w.lang);})[0]||fr[0];
+    u.onend=u.onerror=function(){if(dit!==u)return;if(T-T0<(D-T0)*.4)voix='';else ditFini=true;}; // une voix qui s'arrête aussitôt n'a rien dit : l'étape garde sa durée de lecture
+    synth.cancel();dit=u;synth.speak(u);
+  }
+  function rendu(dt){ // met l'écran dans l'état voulu à l'instant T ; l'horloge est celle du fichier son quand il y en a un, sinon la nôtre
+    if(voix==='f'){if(isFinite(audio.duration)&&audio.duration>0&&Math.abs(audio.duration-D)>.02){D=audio.duration;minuter(etape);}T=audio.currentTime;}else T+=dt*vit;
+    var fin=voix==='f'?audio.ended:voix==='s'?(ditFini||T>D*1.7):T>=D,t=Math.min(T,D),j=0;
+    if(fin)repos+=dt*vit;horl+=dt;
+    while(j+1<deb.length&&deb[j+1]<=t)j++;
+    if(j!==seg)entrer(j);
+    var x=imageA(t+repos);if(x.im!==img)fondre(x.im,x.bat);
+    el('avance').firstChild.style.width=(t/D*100)+'%';
+    if(!calme){var mp=map.getPane('mapPane'),sz=map.getSize();ech=ech0+(ech1-ech0)*t/D;mp.style.transformOrigin=(sz.x/2)+'px '+(sz.y/2)+'px';mp.style.scale=ech;}
+    return fin;
+  }
+  function pas(t){
+    if(etape<0||!joue)return;
+    var dt=Math.min(.25,(t-der)/1000);der=t;
+    if(rendu(dt)&&repos>1.8&&horl-chg>3.2){ // la voix a fini et l'image est posée : un temps de silence, puis l'étape suivante
+      if(etape<VISITE.length-1){aller(etape+1);return;}
+      joue=false;boutons2();return;}
+    anim=requestAnimationFrame(pas);
+  }
+  function boutons2(){el('jouer').textContent=joue?'Pause':'▶ Lecture';el('son').setAttribute('aria-pressed',String(son));
+    el('vitesse').textContent=String(vit).replace('.',',')+'×';}
+  function jouer(oui){
+    if(etape<0||oui===joue)return;joue=oui;boutons2();cancelAnimationFrame(anim);
+    if(!joue){map.stop();if(voix==='f')audio.pause();else{dit=null;if(synth)synth.cancel();}return;}
+    var fini=voix==='f'?audio.ended:T>=D;
+    if(fini||T===0){aller(etape);return;}
+    if(voix==='f'){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else if(son){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}
+    seg=-1;der=performance.now();anim=requestAnimationFrame(pas);
+  }
+  function sauter(r){ // clic sur la barre d'avancement : on reprend l'étape à cet endroit
+    if(etape<0)return;var t=Math.max(0,Math.min(.995,r))*D,j=0;repos=0;
+    if(voix==='f'){try{audio.currentTime=t;}catch(x){}T=t;if(joue&&(audio.paused||audio.ended)){var pr=audio.play();if(pr&&pr.catch)pr.catch(function(){});}}
+    else if(voix==='s'&&joue){while(j+1<deb.length&&deb[j+1]<=t)j++;parler(etape,j);}
+    else T=t;
+    seg=-1;if(!joue)rendu(0);
+  }
+  var att=0;
+  function attendre(i){ // la voix ne part qu'une fois la carte arrivée et ses images chargées, avec un délai de garde
+    var k=++att,t0=performance.now(),bon=0,b=el('avance');
+    (function voir(){
+      if(k!==att)return;
+      if(etape!==i||!joue){b.classList.remove('charge');return;}
+      var dt=performance.now()-t0,ok=!(vol&&dt<3500);
+      map.eachLayer(function(l){if(l.isLoading&&l.isLoading())ok=false;});
+      bon=ok?bon+1:0;
+      if(dt>700)b.classList.toggle('charge',bon<2);
+      if((bon>=2&&dt>300)||dt>12000){b.classList.remove('charge');parler(i);der=performance.now();anim=requestAnimationFrame(pas);return;}
+      setTimeout(voir,150);
+    })();
   }
   function aller(i){
     if(i<0||i>=VISITE.length)return;
-    var e=VISITE[i],n=el('notice');etape=i;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
-    el('n-etape').textContent='Visite guidée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;el('n-texte').textContent=e.p;
+    var e=VISITE[i],cmp=e.seq.some(function(s){return s.im!==undefined;}),ov=map.getPane('overlayPane');
+    etape=i;cancelAnimationFrame(anim);map.stop();taire();voix='';
+    el('n-etape').textContent='Visite commentée · '+(i+1)+' / '+VISITE.length;el('n-num').textContent='';el('n-titre').textContent=e.t;
     el('prec').disabled=i===0;el('suiv').disabled=i===VISITE.length-1;el('quitter').textContent=i===VISITE.length-1?'Terminer la visite':'Quitter la visite';
-    var rid=e.c==='v'||e.c==='h';if(rid)pos=0.98;regler(e.c,e.a,e.f);
-    if(rid)map.once('moveend',ouvrirRideau);
+    regler(cmp,e.a,e.f);img=0;fondVu(0,0);ov.style.transitionDuration='';ov.style.opacity=cmp?0:'';epoque(e,0);
+    T=0;repos=0;seg=-1;chg=horl;D=estime(e);minuter(i);ech0=ech;ech1=ech>1.03?1:1.06;el('avance').firstChild.style.width='0';
+    eclairer(null);soustitre();
     var but=e.x?null:emprise;
     if(calme){if(but)map.fitBounds(but,{animate:false});else map.setView([e.y,e.x],e.z,{animate:false});}
-    else if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});
+    else{vol=true;map.once('moveend',function(){vol=false;});if(but)map.flyToBounds(but,{duration:2});else map.flyTo([e.y,e.x],e.z,{duration:2.4});}
     try{history.replaceState(null,'','#visite');}catch(x){}
+    boutons2();
+    att++;el('avance').classList.remove('charge');
+    if(joue)attendre(i);
   }
-  function visiter(){
+  var COMMANDES=['n-etape','n-texte','quitter','jouer','son','vitesse','avance'];
+  function visiter(lecture){ // lecture : lancée par un clic, la voix peut partir ; par le lien #visite, on attend que le visiteur appuie sur Lecture
+    if(!VISITE.length)return;
     fermer(true);avant={an:an,fond:el('fond').value,mode:mode,pos:pos,op:el('opacite').value,dbl:el('double').checked,plie:carton.classList.contains('plie'),rep:el('montrer').checked};
-    if(!avant.plie)bouton.click();reperes.remove();
-    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=false;
-    aller(0);
+    if(!avant.plie)bouton.click();reperes_carte(false);document.body.classList.add('docu');
+    var n=el('notice');n.classList.add('visite');n.hidden=false;el('n-dl').hidden=true;el('voir').hidden=true;COMMANDES.forEach(function(c){el(c).hidden=false;});
+    joue=!!lecture;aller(0);
   }
+  function reperes_carte(oui){if(oui)reperes.addTo(map);else reperes.remove();}
   function quitter(silence){
-    if(etape<0)return;etape=-1;cancelAnimationFrame(anim);map.stop();map.off('moveend',ouvrirRideau);
-    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;el('n-etape').hidden=el('n-texte').hidden=el('quitter').hidden=true;
+    if(etape<0)return;etape=-1;joue=false;att++;el('avance').classList.remove('charge');el('n-lien').hidden=true;el('figure').hidden=true;if(fond&&fond.getContainer()){fond.getContainer().style.transition='';fond.setOpacity(1);}cancelAnimationFrame(anim);map.stop();taire();
+    var ov=map.getPane('overlayPane'),c=photo.getContainer();document.body.classList.remove('docu');ov.style.opacity=ov.style.transitionDuration='';if(c)c.style.transitionDuration='';
+    map.getPane('mapPane').style.scale='';ech=1;map.getPane('projo').style.opacity=0;projo.clearLayers();zcle='';
+    var n=el('notice');n.classList.remove('visite');n.hidden=true;el('n-dl').hidden=false;el('voir').hidden=false;COMMANDES.forEach(function(c){el(c).hidden=true;});
     el('prec').disabled=el('suiv').disabled=false;
     if(avant){annee(avant.an);mode=avant.mode;pos=avant.pos;el('opacite').value=avant.op;el('double').checked=avant.dbl;
-      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes.addTo(map);
+      if(avant.plie!==carton.classList.contains('plie'))bouton.click();if(avant.rep)reperes_carte(true);
       var f=el('fond');if(f.value!==avant.fond){f.value=avant.fond;f.dispatchEvent(new Event('change'));}else appliquer();avant=null;}
     if(!silence){try{history.replaceState(null,'',location.pathname+location.search);}catch(x){}}
   }
-  el('visiter').addEventListener('click',visiter);
+  el('jouer').addEventListener('click',function(){jouer(!joue);});
+  el('son').addEventListener('click',function(){son=!son;boutons2();if(etape<0)return;soustitre();
+    if(!son){taire();voix='';}else if(joue){var t=T;parler(etape,Math.max(0,seg));if(voix==='f'){try{audio.currentTime=t;}catch(x){}}}});
+  el('vitesse').addEventListener('click',function(){vit=VITS[(VITS.indexOf(vit)+1)%VITS.length];boutons2();
+    if(audio)audio.defaultPlaybackRate=audio.playbackRate=vit;if(joue&&voix==='s')parler(etape,Math.max(0,seg));});
+  el('avance').addEventListener('click',function(ev){var r=this.getBoundingClientRect();sauter((ev.clientX-r.left)/r.width);});
+  el('visiter').addEventListener('click',function(){visiter(true);});
   el('quitter').addEventListener('click',function(){quitter();});
   el('montrer').addEventListener('change',function(){if(this.checked){reperes.addTo(map);if(courant>=0)L.DomUtil.addClass(marques[courant].getElement(),'actif');}else reperes.remove();});
   function p85c(){return courant>=0&&LIEUX[courant].per==='85';}
@@ -469,7 +661,7 @@ body.cmp #visiter{display:block}
   el('voir').addEventListener('click',function(){choisir(fond?'':p85c()?'autre':'ORTHOIMAGERY.ORTHOPHOTOS');});
   el('fond').addEventListener('change',libelle);
   var h=/^#lieu-(\d+)$/.exec(location.hash);
-  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter();
+  if(h&&LIEUX[h[1]-1]&&marques[h[1]-1])ouvrir(h[1]-1,true);else if(location.hash==='#visite')visiter(false);
 })();
 </script>
 </body>
