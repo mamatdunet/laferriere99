@@ -2,7 +2,7 @@
 
 Deux orthomosaïques navigables de La Ferrière (Vendée), assemblées à partir de photographies aériennes de l'IGN : le 15 mars 1999 (40 clichés) et les 20 et 22 février 1985 (une quarantaine de clichés). On passe de l'une à l'autre, et on les compare entre elles ou avec les fonds actuels.
 
-**Voir la carte : https://laferriere99.vercel.app**
+**Voir la carte : https://85280.vercel.app**
 
 L'idée et l'exigence de qualité viennent de Matthieu (mamatdunet). L'essentiel de la réalisation (programmes, calculs, visionneuse, mise en ligne) est l'œuvre de Claude, l'assistant d'Anthropic. Toute la démarche, y compris ce qui n'a pas marché du premier coup, est racontée dans **[DEMARCHE.md](DEMARCHE.md)**.
 
